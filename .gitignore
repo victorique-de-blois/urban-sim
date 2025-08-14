@@ -63,3 +63,9 @@ _build
 
 # Pre-Trained Checkpoints
 /.pretrained_checkpoints/
+
+__pycache__/
+*/__pycache__/
+*/__pycache__/*
+*__pycache__*
+/__pycache__/
