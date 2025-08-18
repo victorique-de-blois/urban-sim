@@ -36,7 +36,7 @@ from isaaclab.envs.manager_based_rl_env import ManagerBasedRLEnv
 
 from urbansim.scene.urban_scene import UrbanScene
 
-from metadrive.engine.core.manual_controller import KeyboardController, SteeringWheelController #, XboxController
+from metadrive.engine.core.manual_controller import KeyboardController, SteeringWheelController, XboxController
 
 JOYSTICK_DEADZONE = 0.025
 
@@ -266,7 +266,7 @@ class AbstractRLEnv(ManagerBasedRLEnv, gym.Env):
         """
         # process actions
         
-        if True:
+        if False:
             expert_action = self.controller.process_input(None)
             if isinstance(self.controller, SteeringWheelController) and (self.controller.left_shift_paddle
                                                                          or self.controller.right_shift_paddle):
@@ -277,9 +277,9 @@ class AbstractRLEnv(ManagerBasedRLEnv, gym.Env):
                                                                       or abs(np.sum(expert_action)) > 0.01):
                 self.takeover = True
                 action = torch.asarray(expert_action)
-            # elif isinstance(self.controller, XboxController) and (self.controller.takeover or abs(sum(expert_action)) > JOYSTICK_DEADZONE):
-            #     self.takeover = True
-            #     action = torch.asarray(expert_action)
+            elif isinstance(self.controller, XboxController) and (self.controller.takeover or abs(sum(expert_action)) > JOYSTICK_DEADZONE):
+                self.takeover = True
+                action = torch.asarray(expert_action)
         
         self.action_manager.process_action(action.to(self.device))
 

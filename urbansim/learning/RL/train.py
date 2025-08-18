@@ -28,7 +28,7 @@ from isaaclab.app import AppLauncher
 parser = argparse.ArgumentParser("Welcome to URBAN-SIM Environments!")
 parser.add_argument("--env", type=str, default=None, help="Configuration file for the environment.")
 parser.add_argument("--framework", type=str, default='rlgames', choices=['rlgames', 'rsl'], help="Learning framework. Recommended to use [rsl] for locomotion and [rlgames] for navigation.")
-parser.add_argument("--num_envs", type=int, default=1, help="Number of environments to spawn.")
+parser.add_argument("--num_envs", type=int, default=32, help="Number of environments to spawn.")
 parser.add_argument("--mini", action="store_true", default=False, help="Whether to run a mini version of the environment for debugging purposes.")
 parser.add_argument("--trace_model", action="store_true", default=False, help="Trace the model and save it as a TorchScript model.")
 parser.add_argument(
@@ -159,12 +159,22 @@ modify_env_fn = dummy_fn
 
 if setting_name == 'general':
     from urbansim.primitives.locomotion.general import ObservationsCfg
-    from urbansim.primitives.locomotion.general import CommandsCfg
+    # from urbansim.primitives.locomotion.general import CommandsCfg
     from urbansim.primitives.locomotion.general import RewardsCfg
     from urbansim.primitives.locomotion.general import TerminationsCfg
     from urbansim.primitives.locomotion.general import EventCfg
     from urbansim.primitives.locomotion.general import CurriculumCfg
-    
+    import isaaclab_tasks.manager_based.navigation.mdp as nav_mdp
+    @configclass
+    class CommandsCfg:
+        """Command specifications for the MDP."""
+        pose_command = nav_mdp.UniformPose2dCommandCfg(
+            asset_name="robot",
+            simple_heading=False,
+            resampling_time_range=(30.0, 30.0),
+            debug_vis=True,
+            ranges=nav_mdp.UniformPose2dCommandCfg.Ranges(pos_x=(10.0, 20.0), pos_y=(10.0, 20.0), heading=(-math.pi, math.pi)),
+        )
     observation_cfg = ObservationsCfg
     command_cfg = CommandsCfg
     reward_cfg = RewardsCfg
@@ -178,12 +188,22 @@ if setting_name == 'general':
     
 else:
     from urbansim.primitives.navigation.random_env_cfg import ObservationsCfg
-    from urbansim.primitives.navigation.random_env_cfg import CommandsCfg
+    # from urbansim.primitives.navigation.random_env_cfg import CommandsCfg
     from urbansim.primitives.navigation.random_env_cfg import RewardsCfg
     from urbansim.primitives.navigation.random_env_cfg import TerminationsCfg
     from urbansim.primitives.navigation.random_env_cfg import EventCfg
     from urbansim.primitives.navigation.random_env_cfg import CurriculumCfg
-    
+    import isaaclab_tasks.manager_based.navigation.mdp as nav_mdp
+    @configclass
+    class CommandsCfg:
+        """Command specifications for the MDP."""
+        pose_command = nav_mdp.UniformPose2dCommandCfg(
+            asset_name="robot",
+            simple_heading=False,
+            resampling_time_range=(30.0, 30.0),
+            debug_vis=True,
+            ranges=nav_mdp.UniformPose2dCommandCfg.Ranges(pos_x=(10.0, 20.0), pos_y=(10.0, 20.0), heading=(-math.pi, math.pi)),
+        )
     observation_cfg = ObservationsCfg
     command_cfg = CommandsCfg
     reward_cfg = RewardsCfg
