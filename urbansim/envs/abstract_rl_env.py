@@ -266,7 +266,7 @@ class AbstractRLEnv(ManagerBasedRLEnv, gym.Env):
         """
         # process actions
         
-        if False:
+        if True:
             expert_action = self.controller.process_input(None)
             if isinstance(self.controller, SteeringWheelController) and (self.controller.left_shift_paddle
                                                                          or self.controller.right_shift_paddle):

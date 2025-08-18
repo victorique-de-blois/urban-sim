@@ -298,6 +298,10 @@ class TerminationsCfg:
             "threshold": 1.0
             },
     )
+    arrive = DoneTerm(
+        func=nav_mdp.arrive, time_out=False,
+        params={"threshold": 1.0, "command_name": "pose_command"},
+    )
 
 
 @configclass
