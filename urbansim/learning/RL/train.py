@@ -28,7 +28,7 @@ from isaaclab.app import AppLauncher
 parser = argparse.ArgumentParser("Welcome to URBAN-SIM Environments!")
 parser.add_argument("--env", type=str, default=None, help="Configuration file for the environment.")
 parser.add_argument("--framework", type=str, default='rlgames', choices=['rlgames', 'rsl'], help="Learning framework. Recommended to use [rsl] for locomotion and [rlgames] for navigation.")
-parser.add_argument("--num_envs", type=int, default=32, help="Number of environments to spawn.")
+parser.add_argument("--num_envs", type=int, default=1, help="Number of environments to spawn.")
 parser.add_argument("--mini", action="store_true", default=False, help="Whether to run a mini version of the environment for debugging purposes.")
 parser.add_argument("--trace_model", action="store_true", default=False, help="Trace the model and save it as a TorchScript model.")
 parser.add_argument(
@@ -157,162 +157,274 @@ action_cfg = None
 def dummy_fn(env): return env
 modify_env_fn = dummy_fn
 
-if setting_name == 'general':
-    from urbansim.primitives.locomotion.general import ObservationsCfg
-    # from urbansim.primitives.locomotion.general import CommandsCfg
-    from urbansim.primitives.locomotion.general import RewardsCfg
-    from urbansim.primitives.locomotion.general import TerminationsCfg
-    from urbansim.primitives.locomotion.general import EventCfg
-    from urbansim.primitives.locomotion.general import CurriculumCfg
-    import isaaclab_tasks.manager_based.navigation.mdp as nav_mdp
-    @configclass
-    class CommandsCfg:
-        """Command specifications for the MDP."""
-        pose_command = nav_mdp.UniformPose2dCommandCfg(
-            asset_name="robot",
-            simple_heading=False,
-            resampling_time_range=(30.0, 30.0),
-            debug_vis=True,
-            ranges=nav_mdp.UniformPose2dCommandCfg.Ranges(pos_x=(10.0, 20.0), pos_y=(10.0, 20.0), heading=(-math.pi, math.pi)),
-        )
-    observation_cfg = ObservationsCfg
-    command_cfg = CommandsCfg
-    reward_cfg = RewardsCfg
-    termination_cfg = TerminationsCfg
-    event_cfg = EventCfg
-    curriculum_cfg = CurriculumCfg
+# if setting_name == 'general':
+#     from urbansim.primitives.locomotion.general import ObservationsCfg
+#     # from urbansim.primitives.locomotion.general import CommandsCfg
+#     from urbansim.primitives.locomotion.general import RewardsCfg
+#     from urbansim.primitives.locomotion.general import TerminationsCfg
+#     from urbansim.primitives.locomotion.general import EventCfg
+#     from urbansim.primitives.locomotion.general import CurriculumCfg
+#     import isaaclab_tasks.manager_based.navigation.mdp as nav_mdp
+#     @configclass
+#     class CommandsCfg:
+#         """Command specifications for the MDP."""
+#         pose_command = nav_mdp.UniformPose2dCommandCfg(
+#             asset_name="robot",
+#             simple_heading=False,
+#             resampling_time_range=(30.0, 30.0),
+#             debug_vis=True,
+#             ranges=nav_mdp.UniformPose2dCommandCfg.Ranges(pos_x=(10.0, 20.0), pos_y=(10.0, 20.0), heading=(-math.pi, math.pi)),
+#         )
+#     observation_cfg = ObservationsCfg
+#     command_cfg = CommandsCfg
+#     reward_cfg = RewardsCfg
+#     termination_cfg = TerminationsCfg
+#     event_cfg = EventCfg
+#     curriculum_cfg = CurriculumCfg
     
-    from urbansim.primitives.locomotion.general import SceneCfg
-    scene_cfg = SceneCfg
-    pg_config = None
+#     from urbansim.primitives.locomotion.general import SceneCfg
+#     scene_cfg = SceneCfg
+#     pg_config = None
     
-else:
-    from urbansim.primitives.navigation.random_env_cfg import ObservationsCfg
-    # from urbansim.primitives.navigation.random_env_cfg import CommandsCfg
-    from urbansim.primitives.navigation.random_env_cfg import RewardsCfg
-    from urbansim.primitives.navigation.random_env_cfg import TerminationsCfg
-    from urbansim.primitives.navigation.random_env_cfg import EventCfg
-    from urbansim.primitives.navigation.random_env_cfg import CurriculumCfg
-    import isaaclab_tasks.manager_based.navigation.mdp as nav_mdp
-    @configclass
-    class CommandsCfg:
-        """Command specifications for the MDP."""
-        pose_command = nav_mdp.UniformPose2dCommandCfg(
-            asset_name="robot",
-            simple_heading=False,
-            resampling_time_range=(30.0, 30.0),
-            debug_vis=True,
-            ranges=nav_mdp.UniformPose2dCommandCfg.Ranges(pos_x=(10.0, 20.0), pos_y=(10.0, 20.0), heading=(-math.pi, math.pi)),
-        )
-    observation_cfg = ObservationsCfg
-    command_cfg = CommandsCfg
-    reward_cfg = RewardsCfg
-    termination_cfg = TerminationsCfg
-    event_cfg = EventCfg
-    curriculum_cfg = CurriculumCfg
+# else:
+#     from urbansim.primitives.navigation.random_env_cfg import ObservationsCfg
+#     # from urbansim.primitives.navigation.random_env_cfg import CommandsCfg
+#     from urbansim.primitives.navigation.random_env_cfg import RewardsCfg
+#     from urbansim.primitives.navigation.random_env_cfg import TerminationsCfg
+#     from urbansim.primitives.navigation.random_env_cfg import EventCfg
+#     from urbansim.primitives.navigation.random_env_cfg import CurriculumCfg
+#     import isaaclab_tasks.manager_based.navigation.mdp as nav_mdp
+#     @configclass
+#     class CommandsCfg:
+#         """Command specifications for the MDP."""
+#         pose_command = nav_mdp.UniformPose2dCommandCfg(
+#             asset_name="robot",
+#             simple_heading=False,
+#             resampling_time_range=(30.0, 30.0),
+#             debug_vis=True,
+#             ranges=nav_mdp.UniformPose2dCommandCfg.Ranges(pos_x=(10.0, 20.0), pos_y=(10.0, 20.0), heading=(-math.pi, math.pi)),
+#         )
+#     observation_cfg = ObservationsCfg
+#     command_cfg = CommandsCfg
+#     reward_cfg = RewardsCfg
+#     termination_cfg = TerminationsCfg
+#     event_cfg = EventCfg
+#     curriculum_cfg = CurriculumCfg
     
-    from urbansim.primitives.navigation.random_env_cfg import SceneCfg
-    scene_cfg = SceneCfg
-    pg_config = dict(
-        type=setting_name, # [clean, static, dynamic]
-        with_terrain=False,
-        with_boundary=False,
-        map_region=env_config['Env'].get('map_region', 30),
-        buffer_width=1,
-        num_object=env_config['Env'].get('num_objects', 30),
-        num_pedestrian=env_config['Env'].get('num_peds', 4),
-        walkable_seed=0,
-        non_walkable_seed=1,
-        seed=423,
-        unique_env_num=256,
-        ped_forward_inteval=10,
-        moving_max_t=80,
-    )
+#     from urbansim.primitives.navigation.random_env_cfg import SceneCfg
+#     scene_cfg = SceneCfg
+#     pg_config = dict(
+#         type=setting_name, # [clean, static, dynamic]
+#         with_terrain=False,
+#         with_boundary=False,
+#         map_region=env_config['Env'].get('map_region', 30),
+#         buffer_width=1,
+#         num_object=env_config['Env'].get('num_objects', 30),
+#         num_pedestrian=env_config['Env'].get('num_peds', 4),
+#         walkable_seed=0,
+#         non_walkable_seed=1,
+#         seed=423,
+#         unique_env_num=256,
+#         ped_forward_inteval=10,
+#         moving_max_t=80,
+#     )
         
-if task_name.lower() == 'locomotion':
-    assert not robot_name.lower() == 'coco', '[Robot] Coco is not supported in locomotion currently'
-    if robot_name.lower() == 'unitree_go2':
-        from urbansim.primitives.robot.unitree_go2 import UNITREE_GO2_CFG
-        from urbansim.primitives.robot.unitree_go2 import GO2LocActionsCfg
-        if setting_name != 'flat':
-            from urbansim.primitives.robot.unitree_go2 import GO2RoughModifyEnv
-            robot_cfg = UNITREE_GO2_CFG
-            action_cfg = GO2LocActionsCfg
-            modify_env_fn = GO2RoughModifyEnv
-        else:
-            from urbansim.primitives.robot.unitree_go2 import GO2FlatModifyEnv
-            robot_cfg = UNITREE_GO2_CFG
-            action_cfg = GO2LocActionsCfg
-            modify_env_fn = GO2FlatModifyEnv
-    elif robot_name.lower() == 'anymal_c':
-        from urbansim.primitives.robot.anymal_c import ANYMAL_C_CFG
-        from urbansim.primitives.robot.anymal_c import AnymalCLocActionsCfg
-        if setting_name != 'flat':
-            from urbansim.primitives.robot.anymal_c import AnymalCRoughModifyEnv
-            robot_cfg = ANYMAL_C_CFG
-            action_cfg = AnymalCLocActionsCfg
-            modify_env_fn = AnymalCRoughModifyEnv
-        else:
-            from urbansim.primitives.robot.anymal_c import AnymalCFlatModifyEnv
-            robot_cfg = ANYMAL_C_CFG
-            action_cfg = AnymalCLocActionsCfg
-            modify_env_fn = AnymalCFlatModifyEnv
-    elif robot_name.lower() == 'unitree_g1':
-        from urbansim.primitives.robot.unitree_g1 import G1_MINIMAL_CFG
-        from urbansim.primitives.robot.unitree_g1 import G1LocActionsCfg
-        if setting_name != 'flat':
-            from urbansim.primitives.robot.unitree_g1 import G1RoughModifyEnv
-            robot_cfg = G1_MINIMAL_CFG
-            action_cfg = G1LocActionsCfg
-            modify_env_fn = G1RoughModifyEnv
-        else:
-            from urbansim.primitives.robot.unitree_g1 import G1FlatModifyEnv
-            robot_cfg = G1_MINIMAL_CFG
-            action_cfg = G1LocActionsCfg
-            modify_env_fn = G1FlatModifyEnv
-else:
-    if robot_name.lower() == 'coco':
-        from urbansim.primitives.robot.coco import COCO_CFG
-        from urbansim.primitives.robot.coco import COCOVelocityActionsCfg
-        from urbansim.primitives.robot.coco import COCONavModifyEnv
+# if task_name.lower() == 'locomotion':
+#     assert not robot_name.lower() == 'coco', '[Robot] Coco is not supported in locomotion currently'
+#     if robot_name.lower() == 'unitree_go2':
+#         from urbansim.primitives.robot.unitree_go2 import UNITREE_GO2_CFG
+#         from urbansim.primitives.robot.unitree_go2 import GO2LocActionsCfg
+#         if setting_name != 'flat':
+#             from urbansim.primitives.robot.unitree_go2 import GO2RoughModifyEnv
+#             robot_cfg = UNITREE_GO2_CFG
+#             action_cfg = GO2LocActionsCfg
+#             modify_env_fn = GO2RoughModifyEnv
+#         else:
+#             from urbansim.primitives.robot.unitree_go2 import GO2FlatModifyEnv
+#             robot_cfg = UNITREE_GO2_CFG
+#             action_cfg = GO2LocActionsCfg
+#             modify_env_fn = GO2FlatModifyEnv
+#     elif robot_name.lower() == 'anymal_c':
+#         from urbansim.primitives.robot.anymal_c import ANYMAL_C_CFG
+#         from urbansim.primitives.robot.anymal_c import AnymalCLocActionsCfg
+#         if setting_name != 'flat':
+#             from urbansim.primitives.robot.anymal_c import AnymalCRoughModifyEnv
+#             robot_cfg = ANYMAL_C_CFG
+#             action_cfg = AnymalCLocActionsCfg
+#             modify_env_fn = AnymalCRoughModifyEnv
+#         else:
+#             from urbansim.primitives.robot.anymal_c import AnymalCFlatModifyEnv
+#             robot_cfg = ANYMAL_C_CFG
+#             action_cfg = AnymalCLocActionsCfg
+#             modify_env_fn = AnymalCFlatModifyEnv
+#     elif robot_name.lower() == 'unitree_g1':
+#         from urbansim.primitives.robot.unitree_g1 import G1_MINIMAL_CFG
+#         from urbansim.primitives.robot.unitree_g1 import G1LocActionsCfg
+#         if setting_name != 'flat':
+#             from urbansim.primitives.robot.unitree_g1 import G1RoughModifyEnv
+#             robot_cfg = G1_MINIMAL_CFG
+#             action_cfg = G1LocActionsCfg
+#             modify_env_fn = G1RoughModifyEnv
+#         else:
+#             from urbansim.primitives.robot.unitree_g1 import G1FlatModifyEnv
+#             robot_cfg = G1_MINIMAL_CFG
+#             action_cfg = G1LocActionsCfg
+#             modify_env_fn = G1FlatModifyEnv
+# else:
+#     if robot_name.lower() == 'coco':
+#         from urbansim.primitives.robot.coco import COCO_CFG
+#         from urbansim.primitives.robot.coco import COCOVelocityActionsCfg
+#         from urbansim.primitives.robot.coco import COCONavModifyEnv
         
-        robot_cfg = COCO_CFG
-        action_cfg = COCOVelocityActionsCfg
-        modify_env_fn = COCONavModifyEnv
+#         robot_cfg = COCO_CFG
+#         action_cfg = COCOVelocityActionsCfg
+#         modify_env_fn = COCONavModifyEnv
         
-        robot_cfg.init_state.pos = env_config['Robot'].get('init_position', (1.0, 1.0, 0.4))
+#         robot_cfg.init_state.pos = env_config['Robot'].get('init_position', (1.0, 1.0, 0.4))
     
-    elif robot_name.lower() == 'unitree_go2':
-        from urbansim.primitives.robot.unitree_go2 import UNITREE_GO2_CFG
-        from urbansim.primitives.robot.unitree_go2 import GO2NavActionsCfg
-        from urbansim.primitives.robot.unitree_go2 import GO2NavModifyEnv
+#     elif robot_name.lower() == 'unitree_go2':
+#         from urbansim.primitives.robot.unitree_go2 import UNITREE_GO2_CFG
+#         from urbansim.primitives.robot.unitree_go2 import GO2NavActionsCfg
+#         from urbansim.primitives.robot.unitree_go2 import GO2NavModifyEnv
         
-        robot_cfg = UNITREE_GO2_CFG
-        action_cfg = GO2NavActionsCfg
-        modify_env_fn = GO2NavModifyEnv
+#         robot_cfg = UNITREE_GO2_CFG
+#         action_cfg = GO2NavActionsCfg
+#         modify_env_fn = GO2NavModifyEnv
         
-        robot_cfg.init_state.pos = env_config['Robot'].get('init_position', (1.0, 1.0, 0.3))
+#         robot_cfg.init_state.pos = env_config['Robot'].get('init_position', (1.0, 1.0, 0.3))
         
-    elif robot_name.lower() == 'unitree_g1':
-        from urbansim.primitives.robot.unitree_g1 import G1_MINIMAL_CFG
-        from urbansim.primitives.robot.unitree_g1 import G1NavActionsCfg
-        from urbansim.primitives.robot.unitree_g1 import G1NavModifyEnv
+#     elif robot_name.lower() == 'unitree_g1':
+#         from urbansim.primitives.robot.unitree_g1 import G1_MINIMAL_CFG
+#         from urbansim.primitives.robot.unitree_g1 import G1NavActionsCfg
+#         from urbansim.primitives.robot.unitree_g1 import G1NavModifyEnv
         
-        robot_cfg = G1_MINIMAL_CFG
-        action_cfg = G1NavActionsCfg
-        modify_env_fn = G1NavModifyEnv
+#         robot_cfg = G1_MINIMAL_CFG
+#         action_cfg = G1NavActionsCfg
+#         modify_env_fn = G1NavModifyEnv
         
-        robot_cfg.init_state.pos = env_config['Robot'].get('init_position', (1.0, 1.0, 0.74))
+#         robot_cfg.init_state.pos = env_config['Robot'].get('init_position', (1.0, 1.0, 0.74))
 
+# @configclass
+# class ViewerCfg:
+#     """Configuration of the scene viewport camera."""
+#     if True:
+#         eye: tuple[float, float, float] = (-10, -10, 10)
+#     else:
+#         eye: tuple[float, float, float] = (-200, -200, 10) 
+
+#     lookat: tuple[float, float, float] = (15, 15, 0)
+
+#     cam_prim_path: str = "/OmniverseKit_Persp"
+
+#     resolution: tuple[int, int] = (1920, 1080)
+
+#     origin_type: str = "world"
+
+#     env_index: int = 0
+
+#     asset_name: str | None = None
+
+# # generate env cfg
+# @configclass
+# class EnvCfg(ManagerBasedRLEnvCfg):
+#     """Configuration for the locomotion velocity-tracking environment."""
+
+#     # Scene settings
+#     if pg_config is None:
+#         scene = scene_cfg(num_envs=env_config['Training']['num_envs'], 
+#                           env_spacing=env_config['Omniverse']['env_spacing'],)
+#     else:
+#         scene = scene_cfg(num_envs=env_config['Training']['num_envs'], 
+#                         env_spacing=env_config['Omniverse']['env_spacing'],
+#                         pg_config=pg_config,
+#                         scenario_generation_method=env_config['Omniverse'].get('scenario_generation_method', None),)
+#     # Basic settings
+#     viewer = ViewerCfg()
+#     observations = observation_cfg()
+#     actions = action_cfg()
+#     commands = command_cfg()
+#     # MDP settings
+#     rewards = reward_cfg()
+#     terminations = termination_cfg()
+#     events = event_cfg()
+#     curriculum = curriculum_cfg()
+
+#     def __post_init__(self):
+#         """Post initialization."""
+#         # general settings
+#         self.decimation = env_config['Omniverse']['decimation']
+#         self.episode_length_s = env_config['Omniverse']['episode_length_s']
+#         # simulation settings
+#         self.sim.dt = env_config['Omniverse']['simulation_dt']
+#         self.sim.render_interval = env_config['Omniverse']['rendering_interval']
+#         self.sim.disable_contact_processing = True
+#         self.sim.physics_material = self.scene.terrain.physics_material
+#         self.sim.physx.gpu_max_rigid_patch_count = 10 * 2**15
+        
+#         if hasattr(self.scene, 'height_scanner'):
+#             if self.scene.height_scanner is not None:
+#                 self.scene.height_scanner.update_period = self.decimation * self.sim.dt
+#         if hasattr(self.scene, 'contact_forces'):
+#             if self.scene.contact_forces is not None:
+#                 self.scene.contact_forces.update_period = self.sim.dt
+
+#         # check if terrain levels curriculum is enabled - if so, enable curriculum for terrain generator
+#         # this generates terrains with increasing difficulty and is useful for training
+#         if getattr(self.curriculum, "terrain_levels", None) is not None:
+#             if self.scene.terrain.terrain_generator is not None:
+#                 self.scene.terrain.terrain_generator.curriculum = True
+#         else:
+#             if self.scene.terrain.terrain_generator is not None:
+#                 self.scene.terrain.terrain_generator.curriculum = False
+                
+#         self.scene.robot = robot_cfg.replace(prim_path="{ENV_REGEX_NS}/Robot")
+#         if hasattr(self.scene, 'height_scanner'):
+#             self.scene.height_scanner.prim_path = "{ENV_REGEX_NS}/Robot/base"
+
+#         # modify env
+#         modify_env_fn(self)
+  
+# # register env
+# import gymnasium as gym
+# if args_cli.mini:
+#     print('[INFO] Running mini version of the environment.')
+#     gym.register(
+#         id=f"URBANSIM-{task_name}-{robot_name}-{setting_name}",
+#         entry_point="urbansim.envs:AbstractRLEnv",
+#         disable_env_checker=True,
+#         kwargs={
+#             "env_cfg_entry_point": EnvCfg,
+#             "rsl_rl_cfg_entry_point":  f"urbansim.primitives.robot.{robot_name}:PPORunnerCfg",
+#             "rl_games_cfg_entry_point": f"configs/rl_configs/{task_name}/{robot_name}/{setting_name}_train_mini.yaml",
+#         },
+#     )
+# else:
+#     gym.register(
+#         id=f"URBANSIM-{task_name}-{robot_name}-{setting_name}",
+#         entry_point="urbansim.envs:AbstractRLEnv",
+#         disable_env_checker=True,
+#         kwargs={
+#             "env_cfg_entry_point": EnvCfg,
+#             "rsl_rl_cfg_entry_point":  f"urbansim.primitives.robot.{robot_name}:PPORunnerCfg",
+#             "rl_games_cfg_entry_point": f"configs/rl_configs/{task_name}/{robot_name}/{setting_name}_train.yaml",
+#         },
+#     )
+
+
+from urbansim.primitives.navigation.pg_env_cfg import SceneCfg, ObservationsCfg, RewardsCfg, TerminationsCfg, CommandsCfg, EventCfg, CurriculumCfg
+from urbansim.primitives.robot.coco import COCO_CFG, COCOVelocityActionsCfg, COCONavModifyEnv
+
+COCO_CFG.init_state.pos = (1.0, 1.0, 0.5)
+
+"""
+Define the Environment
+"""
 @configclass
 class ViewerCfg:
     """Configuration of the scene viewport camera."""
-    if True:
-        eye: tuple[float, float, float] = (-10, -10, 10)
-    else:
-        eye: tuple[float, float, float] = (-200, -200, 10) 
+    eye: tuple[float, float, float] = (-50, -75, 15)
 
-    lookat: tuple[float, float, float] = (15, 15, 0)
+    lookat: tuple[float, float, float] = (120, 100, -5)
 
     cam_prim_path: str = "/OmniverseKit_Persp"
 
@@ -323,43 +435,42 @@ class ViewerCfg:
     env_index: int = 0
 
     asset_name: str | None = None
-
-# generate env cfg
+    
 @configclass
-class EnvCfg(ManagerBasedRLEnvCfg):
-    """Configuration for the locomotion velocity-tracking environment."""
-
-    # Scene settings
-    if pg_config is None:
-        scene = scene_cfg(num_envs=env_config['Training']['num_envs'], 
-                          env_spacing=env_config['Omniverse']['env_spacing'],)
+class BaseEnvCfg(ManagerBasedRLEnvCfg):
+    if True:
+        print("Using async mode for the environment.")
+        scene = SceneCfg(scenario_generation_method = "async procedural generation", 
+                        #  pg_config=pg_config,
+                         num_envs=args_cli.num_envs, env_spacing=181.0)
     else:
-        scene = scene_cfg(num_envs=env_config['Training']['num_envs'], 
-                        env_spacing=env_config['Omniverse']['env_spacing'],
-                        pg_config=pg_config,
-                        scenario_generation_method=env_config['Omniverse'].get('scenario_generation_method', None),)
-    # Basic settings
+        print("Using sync mode for the environment.")
+        scene = SceneCfg(scenario_generation_method = "sync procedural generation", 
+                        #  pg_config=pg_config,
+                         num_envs=args_cli.num_envs, env_spacing=181.0)
+    
     viewer = ViewerCfg()
-    observations = observation_cfg()
-    actions = action_cfg()
-    commands = command_cfg()
-    # MDP settings
-    rewards = reward_cfg()
-    terminations = termination_cfg()
-    events = event_cfg()
-    curriculum = curriculum_cfg()
-
+    
+    observations = ObservationsCfg()
+    actions = COCOVelocityActionsCfg()
+    
+    rewards = RewardsCfg()
+    
+    terminations = TerminationsCfg()
+    
+    commands = CommandsCfg()
+    events = EventCfg()
+    curriculum = CurriculumCfg()
+    
     def __post_init__(self):
         """Post initialization."""
         # general settings
-        self.decimation = env_config['Omniverse']['decimation']
-        self.episode_length_s = env_config['Omniverse']['episode_length_s']
+        self.decimation = 10
+        self.episode_length_s = 20
         # simulation settings
-        self.sim.dt = env_config['Omniverse']['simulation_dt']
-        self.sim.render_interval = env_config['Omniverse']['rendering_interval']
+        self.sim.dt = 0.005
+        self.sim.render_interval = 4
         self.sim.disable_contact_processing = True
-        self.sim.physics_material = self.scene.terrain.physics_material
-        self.sim.physx.gpu_max_rigid_patch_count = 10 * 2**15
         
         if hasattr(self.scene, 'height_scanner'):
             if self.scene.height_scanner is not None:
@@ -367,49 +478,31 @@ class EnvCfg(ManagerBasedRLEnvCfg):
         if hasattr(self.scene, 'contact_forces'):
             if self.scene.contact_forces is not None:
                 self.scene.contact_forces.update_period = self.sim.dt
-
-        # check if terrain levels curriculum is enabled - if so, enable curriculum for terrain generator
-        # this generates terrains with increasing difficulty and is useful for training
-        if getattr(self.curriculum, "terrain_levels", None) is not None:
-            if self.scene.terrain.terrain_generator is not None:
-                self.scene.terrain.terrain_generator.curriculum = True
-        else:
-            if self.scene.terrain.terrain_generator is not None:
-                self.scene.terrain.terrain_generator.curriculum = False
                 
-        self.scene.robot = robot_cfg.replace(prim_path="{ENV_REGEX_NS}/Robot")
+        self.scene.robot = COCO_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
         if hasattr(self.scene, 'height_scanner'):
             self.scene.height_scanner.prim_path = "{ENV_REGEX_NS}/Robot/base"
 
         # modify env
-        modify_env_fn(self)
-  
-# register env
+        COCONavModifyEnv(self)
+    
+"""
+register env
+"""
 import gymnasium as gym
-if args_cli.mini:
-    print('[INFO] Running mini version of the environment.')
-    gym.register(
-        id=f"URBANSIM-{task_name}-{robot_name}-{setting_name}",
-        entry_point="urbansim.envs:AbstractRLEnv",
-        disable_env_checker=True,
-        kwargs={
-            "env_cfg_entry_point": EnvCfg,
-            "rsl_rl_cfg_entry_point":  f"urbansim.primitives.robot.{robot_name}:PPORunnerCfg",
-            "rl_games_cfg_entry_point": f"configs/rl_configs/{task_name}/{robot_name}/{setting_name}_train_mini.yaml",
-        },
-    )
-else:
-    gym.register(
-        id=f"URBANSIM-{task_name}-{robot_name}-{setting_name}",
-        entry_point="urbansim.envs:AbstractRLEnv",
-        disable_env_checker=True,
-        kwargs={
-            "env_cfg_entry_point": EnvCfg,
-            "rsl_rl_cfg_entry_point":  f"urbansim.primitives.robot.{robot_name}:PPORunnerCfg",
-            "rl_games_cfg_entry_point": f"configs/rl_configs/{task_name}/{robot_name}/{setting_name}_train.yaml",
-        },
-    )
-args_cli.task = f"URBANSIM-{task_name}-{robot_name}-{setting_name}"
+gym.register(
+    id=f"UrbanSim-Base",
+    entry_point="urbansim.envs:AbstractRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": BaseEnvCfg,
+        "rsl_rl_cfg_entry_point":  f"urbansim.primitives.robot.{robot_name}:PPORunnerCfg",
+        "rl_games_cfg_entry_point": f"configs/rl_configs/{task_name}/{robot_name}/{setting_name}_train.yaml",
+    },
+)
+
+
+args_cli.task = f"UrbanSim-Base"
 
 # RL framework
 rl_framework = env_config['Training']['framework']
@@ -441,7 +534,7 @@ def parse_env_cfg():
     if num_envs is not None:
         args_cfg["scene"]["num_envs"] = num_envs
     
-    cfg = EnvCfg()
+    cfg = BaseEnvCfg()
     # update the main configuration
     if isinstance(cfg, dict):
         cfg = update_dict(cfg, args_cfg)
