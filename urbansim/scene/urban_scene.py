@@ -583,50 +583,51 @@ class UrbanScene(InteractiveScene):
         if not hasattr(self, 'pg_pipeline'):
             self.pg_pipeline = False
         if self.pg_pipeline:
-            if not hasattr(self, 'human_trajectory'):
-                max_length = np.max([traj.shape[1] for traj in self.interpolated_human_traj])
-                human_traj_list = [torch.cat([traj, torch.zeros([traj.shape[0], max_length - traj.shape[1], 2]).to(traj.device)], dim=1) for traj in self.interpolated_human_traj]
-                self.human_trajectory = torch.stack(human_traj_list).to(self.device)
-                if self.human_trajectory.shape[0] == 1:
-                    self.human_trajectory = self.human_trajectory.repeat(self.num_envs, 1, 1, 1) # N, P, T, 2
-            if self.count % 10 == 0:
-                count = self.count // 10
-                traj = []
-                heading = []
-                for idx in range(self.num_envs):
-                    traj.append(self.human_trajectory[idx, :, count % self.human_trajectory.shape[2], :])
-                    heading.append(torch.arctan2(self.human_trajectory[idx, :, ((count + 1) % self.human_trajectory.shape[2]), 1] - self.human_trajectory[idx, :, count % self.human_trajectory.shape[2], 1], 
-                                                 self.human_trajectory[idx, :, ((count + 1) % self.human_trajectory.shape[2]), 0] - self.human_trajectory[idx, :, count % self.human_trajectory.shape[2], 0]))
-                traj = torch.stack(traj).reshape(len(self._default_env_origins), self.human_trajectory.shape[1], 2)
-                traj = torch.cat([traj, torch.ones_like(traj[..., 0:1]) * 1.30], dim=-1)
-                traj = traj + self._default_env_origins.reshape(len(self._default_env_origins), 1, 3)
+            pass
+            # if not hasattr(self, 'human_trajectory'):
+            #     max_length = np.max([traj.shape[1] for traj in self.interpolated_human_traj])
+            #     human_traj_list = [torch.cat([traj, torch.zeros([traj.shape[0], max_length - traj.shape[1], 2]).to(traj.device)], dim=1) for traj in self.interpolated_human_traj]
+            #     self.human_trajectory = torch.stack(human_traj_list).to(self.device)
+            #     if self.human_trajectory.shape[0] == 1:
+            #         self.human_trajectory = self.human_trajectory.repeat(self.num_envs, 1, 1, 1) # N, P, T, 2
+            # if self.count % 10 == 0:
+            #     count = self.count // 10
+            #     traj = []
+            #     heading = []
+            #     for idx in range(self.num_envs):
+            #         traj.append(self.human_trajectory[idx, :, count % self.human_trajectory.shape[2], :])
+            #         heading.append(torch.arctan2(self.human_trajectory[idx, :, ((count + 1) % self.human_trajectory.shape[2]), 1] - self.human_trajectory[idx, :, count % self.human_trajectory.shape[2], 1], 
+            #                                      self.human_trajectory[idx, :, ((count + 1) % self.human_trajectory.shape[2]), 0] - self.human_trajectory[idx, :, count % self.human_trajectory.shape[2], 0]))
+            #     traj = torch.stack(traj).reshape(len(self._default_env_origins), self.human_trajectory.shape[1], 2)
+            #     traj = torch.cat([traj, torch.ones_like(traj[..., 0:1]) * 1.30], dim=-1)
+            #     traj = traj + self._default_env_origins.reshape(len(self._default_env_origins), 1, 3)
                 
-                heading = torch.stack(heading).reshape(-1, self.human_trajectory.shape[1], 1).cpu().numpy().reshape(-1, 1)
+            #     heading = torch.stack(heading).reshape(-1, self.human_trajectory.shape[1], 1).cpu().numpy().reshape(-1, 1)
                 
-                from scipy.spatial.transform import Rotation as R
-                # +x direction
-                delta_rot = np.pi / 2
-                delta_rotation = R.from_euler('y', delta_rot)
-                default_quat = [0.5, 0.5, 0.5, 0.5] 
-                rotation = R.from_quat(default_quat)
-                # Apply the heading rotation to the current rotation
-                new_rotation =  rotation * delta_rotation
-                new_quat = new_rotation.as_quat()
-                qw, qx, qy, qz = new_quat[3], new_quat[0], new_quat[1], new_quat[2]
+            #     from scipy.spatial.transform import Rotation as R
+            #     # +x direction
+            #     delta_rot = np.pi / 2
+            #     delta_rotation = R.from_euler('y', delta_rot)
+            #     default_quat = [0.5, 0.5, 0.5, 0.5] 
+            #     rotation = R.from_quat(default_quat)
+            #     # Apply the heading rotation to the current rotation
+            #     new_rotation =  rotation * delta_rotation
+            #     new_quat = new_rotation.as_quat()
+            #     qw, qx, qy, qz = new_quat[3], new_quat[0], new_quat[1], new_quat[2]
                 
-                # apply heading
-                default_quat = np.array([qx, qy, qz, qw])
-                rotation = R.from_quat(default_quat)
-                heading_rots = R.from_euler('y', heading)  # shape: (B,) Rotation object
+            #     # apply heading
+            #     default_quat = np.array([qx, qy, qz, qw])
+            #     rotation = R.from_quat(default_quat)
+            #     heading_rots = R.from_euler('y', heading)  # shape: (B,) Rotation object
 
-                base_rots = R.from_quat(np.tile(default_quat, (len(heading), 1)))  # shape: (B,4) → Rotation
+            #     base_rots = R.from_quat(np.tile(default_quat, (len(heading), 1)))  # shape: (B,4) → Rotation
 
-                combined_rots = base_rots * heading_rots  # shape: (B,)
+            #     combined_rots = base_rots * heading_rots  # shape: (B,)
 
-                quats = combined_rots.as_quat()  # shape: (B, 4)
-                quats_wxyz = quats[:, [3, 0, 1, 2]]
-                self.human_prim_expr = XFormPrim(f'/World/envs/env_*/Dynamic_*')
-                self.human_prim_expr.set_world_poses(positions=traj.reshape(-1, 3),orientations=torch.from_numpy(quats_wxyz).to(self.device).reshape(-1, 4))
+            #     quats = combined_rots.as_quat()  # shape: (B, 4)
+            #     quats_wxyz = quats[:, [3, 0, 1, 2]]
+            #     self.human_prim_expr = XFormPrim(f'/World/envs/env_*/Dynamic_*')
+            #     self.human_prim_expr.set_world_poses(positions=traj.reshape(-1, 3),orientations=torch.from_numpy(quats_wxyz).to(self.device).reshape(-1, 4))
         else:
             if not hasattr(self, "ped_step_index"):
                 self.ped_step_index = 0
@@ -1685,12 +1686,12 @@ class UrbanScene(InteractiveScene):
             random_traffic=False,
             traffic_density=0.0,
             traffic_vehicle_config=dict(
-            show_navi_mark=False,
-            show_dest_mark=False,
+            show_navi_mark=True,
+            show_dest_mark=True,
             enable_reverse=False,
-            show_lidar=False,
-            show_lane_line_detector=False,
-            show_side_detector=False,),
+            show_lidar=True,
+            show_lane_line_detector=True,
+            show_side_detector=True,),
             
              # pedestrian related
             spawn_human_num=1,
@@ -1727,6 +1728,8 @@ class UrbanScene(InteractiveScene):
         except:
             set_global_random_seed(engine.gets_start_index(engine.global_config) % engine.global_config['num_scenarios'])
             engine.reset()
+            
+        self.engine = engine
         print(f'[INFO] Logical engine is reset.')
         
         self.setup_object_dict()
@@ -1746,6 +1749,46 @@ class UrbanScene(InteractiveScene):
         self.fb_polygons = [polyline_polygon_dict['far_road_buffer_polygons'] for _ in range(self.num_envs)]
         self.f_polygons = [polyline_polygon_dict['far_road_sidewalk_polygons'] for _ in range(self.num_envs)]
         self.h_polygons = [polyline_polygon_dict['house_region_polygons'] for _ in range(self.num_envs)]
+        
+        start_x, start_y = 5., -5.
+        if self.logical_engine.global_config['object_density'] > 0:
+            mask = engine.walkable_regions_mask
+            start_end_regions_mask = engine.start_end_regions_mask
+            mask_translate = engine.mask_translate
+            from metaurban.policy.get_planning import get_planning
+            #start_points, end_points = random_start_and_end_points(mask[:, :, 0], mask_translate, 1, starts_init=[(start_x + mask_translate[0], start_y + mask_translate[1])])
+            # start_points, end_points = random_start_and_end_points(start_end_regions_mask[:, :, 0], mask_translate, 1)
+            # self.start_points, self.end_points = start_points, end_points
+            
+            # start_points, end_points = engine.human_manager.start_points, engine.human_manager.end_points
+            
+            # start_points = [(start_x + mask_translate[0], start_y + mask_translate[1])]
+            # print(f'[INFO] Planning is started: {start_points} -> {end_points}')
+            
+            walkable = engine.human_manager._get_walkable_regions(engine.map_manager.current_map)
+            
+            time_length_lists, nexts_list, speed_list, earliest_stop_pos_list = get_planning(
+                [engine.human_manager.start_points],
+                
+                [engine.human_manager._get_walkable_regions(engine.map_manager.current_map)],
+                
+                [engine.human_manager.end_points],
+                
+                [len(engine.human_manager.start_points)],
+                
+                1
+            )
+            
+            nexts_list = np.array(nexts_list[0]).transpose(1, 0, 2)
+            # self.walkable = engine.human_manager._get_walkable_regions(engine.map_manager.current_map)
+            self.nexts_list = nexts_list
+            
+            position_list = np.array(nexts_list).reshape(-1, 2)
+            position_list[..., 0] -= mask_translate[0]
+            position_list[..., 1] -= mask_translate[1]
+            print(f'[INFO] Planning is done.')
+            print(f'[INFO] Position: {position_list[0]} -> {position_list[-1]}')
+            self.position_list = position_list
         
         # initialize objects
         updated_cfg = copy.deepcopy(self.cfg)
@@ -1805,7 +1848,7 @@ class UrbanScene(InteractiveScene):
             n[0][..., 0] -=  engine.human_manager.mask_translate[0]
             n[0][..., 1] -=  engine.human_manager.mask_translate[1]
             interpolated_traj = torch.from_numpy(n[0]).permute(1, 0, 2).to(self.device)
-            self.interpolated_human_traj = interpolated_traj.reshape(PG_CONFIG['spawn_human_num'], -1, 2).reshape(1, PG_CONFIG['spawn_human_num'], -1, 2)
+            # self.interpolated_human_traj = interpolated_traj.reshape(PG_CONFIG['spawn_human_num'], -1, 2).reshape(1, PG_CONFIG['spawn_human_num'], -1, 2)
             
             # register the Pedestrian dataset cache
             prims_utils.create_prim("/World/DatasetDynamic", "Scope")

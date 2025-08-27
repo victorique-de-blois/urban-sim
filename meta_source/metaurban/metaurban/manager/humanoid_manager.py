@@ -142,6 +142,9 @@ class PGBackgroundSidewalkAssetsManager(BaseManager):
         time_length, points, speed, early_stop_points = get_planning(
             [self.start_points], [self.walkable_regions_mask], [self.end_points], [len(self.start_points)], 1
         )
+        
+        self.npoints = np.array(points[0]).transpose(1, 0, 2)
+        
         self.points = iter(points[0])
         self.time_length = time_length[0]
         self.speeds = iter(speed[0])

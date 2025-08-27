@@ -60,18 +60,57 @@ class SceneCfg(UrbanSceneCfg):
     
     # procedural generation config
     pg_config: dict = dict(
-        type='dynamic', # [clean, static, dynamic]
-        map='X', # [X for intersection, S for straight road, C for curved road] [user can use any combination of these letters to generate a map, such as XSX]
-        crswalk_density=1.,
-        # sidewalk_type: randomly choose from the list below
-        # ['Narrow Sidewalk', 'Narrow Sidewalk with Trees', 'Ribbon Sidewalk', 'Neighborhood 1', 'Neighborhood 2',
-        #     'Medium Commercial', 'Wide Commercial'
-        # ]
-        object_density=0.7,
-        seed=113,
-        use_orca_for_agent_trajectory_generation=False,
-        num_scenarios=200,
-        spawn_human_num=10,
+        # type='dynamic', # [clean, static, dynamic]
+        # map='X', # [X for intersection, S for straight road, C for curved road] [user can use any combination of these letters to generate a map, such as XSX]
+        # crswalk_density=1.,
+        # # sidewalk_type: randomly choose from the list below
+        # # ['Narrow Sidewalk', 'Narrow Sidewalk with Trees', 'Ribbon Sidewalk', 'Neighborhood 1', 'Neighborhood 2',
+        # #     'Medium Commercial', 'Wide Commercial'
+        # # ]
+        # object_density=0.7,
+        # seed=113,
+        # use_orca_for_agent_trajectory_generation=False,
+        # num_scenarios=200,
+        # spawn_human_num=10,
+    type='dynamic',
+    use_render=False,
+    map='X',
+    manual_control=False,
+    use_orca_for_agent_trajectory_generation=False,
+    num_scenarios=1000,
+    start_seed=1000,
+    training=True,
+    random_lane_width=True,
+    random_agent_model=True,
+    random_lane_num=True,
+    spawn_human_num=10,
+    crswalk_density=1,
+    object_density=0.2,
+    walk_on_all_regions=False,
+    
+    drivable_area_extension=55,
+    height_scale=1,
+    show_mid_block_map=False,
+    show_ego_navigation=False,
+    debug=False,
+    horizon=300,
+    on_continuous_line_done=False,
+    out_of_route_done=True,
+    vehicle_config=dict(
+        show_lidar=True,
+        show_navi_mark=True,
+        show_line_to_navi_mark=True,
+        show_dest_mark=True,
+        enable_reverse=True,
+    ),
+    show_sidewalk=True,
+    show_crosswalk=True,
+    random_spawn_lane_index=False,
+    accident_prob=0,
+    relax_out_of_road_done=True,
+    max_lateral_dist=5.0,
+    
+    seed=113,
     )
     
     # robot
