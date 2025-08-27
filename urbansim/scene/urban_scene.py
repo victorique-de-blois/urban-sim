@@ -1757,24 +1757,20 @@ class UrbanScene(InteractiveScene):
             mask_translate = engine.mask_translate
             from metaurban.policy.get_planning import get_planning
             #start_points, end_points = random_start_and_end_points(mask[:, :, 0], mask_translate, 1, starts_init=[(start_x + mask_translate[0], start_y + mask_translate[1])])
-            # start_points, end_points = random_start_and_end_points(start_end_regions_mask[:, :, 0], mask_translate, 1)
-            # self.start_points, self.end_points = start_points, end_points
+            start_points, end_points = random_start_and_end_points(start_end_regions_mask[:, :, 0], mask_translate, 10)
             
-            # start_points, end_points = engine.human_manager.start_points, engine.human_manager.end_points
-            
-            # start_points = [(start_x + mask_translate[0], start_y + mask_translate[1])]
-            # print(f'[INFO] Planning is started: {start_points} -> {end_points}')
+            print(f'[INFO] Planning is started: {start_points} -> {end_points}')
             
             walkable = engine.human_manager._get_walkable_regions(engine.map_manager.current_map)
             
             time_length_lists, nexts_list, speed_list, earliest_stop_pos_list = get_planning(
-                [engine.human_manager.start_points],
+                [start_points],
                 
                 [engine.human_manager._get_walkable_regions(engine.map_manager.current_map)],
                 
-                [engine.human_manager.end_points],
+                [end_points],
                 
-                [len(engine.human_manager.start_points)],
+                [len(start_points)],
                 
                 1
             )
@@ -1786,6 +1782,9 @@ class UrbanScene(InteractiveScene):
             position_list = np.array(nexts_list).reshape(-1, 2)
             position_list[..., 0] -= mask_translate[0]
             position_list[..., 1] -= mask_translate[1]
+            
+            #0826 potential bug: mask_translate maybe depend on envid
+            
             print(f'[INFO] Planning is done.')
             print(f'[INFO] Position: {position_list[0]} -> {position_list[-1]}')
             self.position_list = position_list

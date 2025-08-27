@@ -438,7 +438,7 @@ class ViewerCfg:
     
 @configclass
 class BaseEnvCfg(ManagerBasedRLEnvCfg):
-    if True:
+    if False:
         print("Using async mode for the environment.")
         scene = SceneCfg(scenario_generation_method = "async procedural generation", 
                         #  pg_config=pg_config,
