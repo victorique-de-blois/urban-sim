@@ -280,6 +280,9 @@ class AbstractRLEnv(ManagerBasedRLEnv, gym.Env):
             elif isinstance(self.controller, XboxController) and (self.controller.takeover or abs(sum(expert_action)) > JOYSTICK_DEADZONE):
                 self.takeover = True
                 action = torch.asarray(expert_action)
+            
+            # self.extras['takeover'] = self.takeover
+            self.extras['expert_action'] = torch.from_numpy(expert_action.copy()).to(self.device)
         
         self.action_manager.process_action(action.to(self.device))
 

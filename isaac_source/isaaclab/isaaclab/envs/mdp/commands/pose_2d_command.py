@@ -105,12 +105,32 @@ class UniformPose2dCommand(CommandTerm):
         N = 10
         self.count = (1 + self.count) % N
         
+        
+        #debug 0827
+        self.count = 0
+        
         mask = engine.walkable_regions_mask
         start_end_regions_mask = engine.start_end_regions_mask
         mask_translate = engine.mask_translate
         from metaurban.policy.get_planning import get_planning
+        from urbansim.scene.utils import random_start_and_end_points
+        
+        # start_points, end_points = random_start_and_end_points(start_end_regions_mask[:, :, 0], mask_translate, len(env_ids))
+        # time_length_lists, nexts_list, speed_list, earliest_stop_pos_list = get_planning(
+        #         [start_points],
+        #         [engine.human_manager._get_walkable_regions(engine.map_manager.current_map)],
+        #         [end_points],
+        #         [len(start_points)],
+        #         1
+        #     )
+        # position_list = np.array(nexts_list[0]).transpose(1, 0, 2)
+        
+        # num_pts = min(position_list.shape[1], 200)
+        # position_list = position_list[:, :num_pts, :]
         
         position_list = self._env.scene.nexts_list[(env_ids.cpu().numpy() + self.count) % N]
+        num_pts = min(position_list.shape[1], 100)
+        position_list = position_list[:, :num_pts, :]
         
         position_list = np.array(position_list)
         position_list[..., 0] -= mask_translate[0]
@@ -119,57 +139,7 @@ class UniformPose2dCommand(CommandTerm):
         print(f'[INFO] Position: {position_list[0]} -> {position_list[-1]}')
         
         position_list = torch.from_numpy(position_list).to(self.device)
-        # position_list_arrive_time = torch.where(torch.linalg.norm(position_list - position_list[-1], dim=1) < 1.0)[0].min()
-        # position_list = position_list[:position_list_arrive_time]
         heading_list = torch.arctan2(position_list[:, 1:, 1] - position_list[:, :-1, 1], position_list[:, 1:, 0] - position_list[:, :-1, 0]).to(self.device)
-        # from scipy.signal import savgol_filter
-        
-        # # 2. 平滑 position
-        # pos_np = position_list.cpu().numpy()
-        # pos_x = pos_np[:, 0]
-        # pos_y = pos_np[:, 1]
-
-        # pos_x_smooth = savgol_filter(pos_x, window_length=11, polyorder=3)
-        # pos_y_smooth = savgol_filter(pos_y, window_length=11, polyorder=3)
-        # position_list_smooth = np.stack([pos_x_smooth, pos_y_smooth], axis=1)
-
-        # # 3. 计算 heading 并平滑
-        # heading = np.arctan2(
-        #     position_list_smooth[1:, 1] - position_list_smooth[:-1, 1],
-        #     position_list_smooth[1:, 0] - position_list_smooth[:-1, 0]
-        # )
-
-        # heading_sin = np.sin(heading)
-        # heading_cos = np.cos(heading)
-        # heading_sin_smooth = savgol_filter(heading_sin, window_length=11, polyorder=3)
-        # heading_cos_smooth = savgol_filter(heading_cos, window_length=11, polyorder=3)
-        # heading_smooth = np.arctan2(heading_sin_smooth, heading_cos_smooth)
-    
-        # # 4. 删除相邻距离 < 0.05 的点
-        # mask = [True]  # 保留第一个点
-        # for i in range(1, len(position_list_smooth)):
-        #     dist = np.linalg.norm(position_list_smooth[i] - position_list_smooth[i - 1])
-        #     if dist >= 0.05:
-        #         mask.append(True)
-        #     else:
-        #         # 计算 heading 差（注意角度归一化到 [-pi, pi]）
-        #         if i - 1 < len(heading_smooth):
-        #             delta_heading = heading_smooth[i - 1] - heading_smooth[i - 2] if i - 2 >= 0 else 0
-        #             delta_heading = (delta_heading + np.pi) % (2 * np.pi) - np.pi  # wrap 到 [-pi, pi]
-        #             if abs(delta_heading) < np.deg2rad(15):  # 小于15度，允许小距离
-        #                 mask.append(True)
-        #             else:
-        #                 # 距离小 + 转角大，判定为原地转弯，剔除
-        #                 mask.append(False)
-        #         else:
-        #             mask.append(False)
-
-        # position_list_smooth = position_list_smooth[mask]
-        # heading_smooth = heading_smooth[mask[1:]]  # heading 少一个点
-
-        # 5. 转成 tensor
-        # position_list = position_list.to(self.device).reshape(len(env_ids), -1, 2)
-        # heading_list = heading_list.to(self.device).reshape(len(env_ids), -1, 2)
         
         print('Start point:', position_list[0])
         print('Goal point:', position_list[-1])
@@ -192,14 +162,12 @@ class UniformPose2dCommand(CommandTerm):
         root_pose = torch.zeros((num_envs, 7), device=self.device)
         root_pose[:, 0] = position_list[:, 0, 0]  # x
         root_pose[:, 1] = position_list[:, 0, 1]  # y
-        root_pose[:, 2] = 1.45                    # z (or use your robot's default height)
+        root_pose[:, 2] = 0.6                    # z (or use your robot's default height)
         root_pose[:, 3:7] = robot_xyzw            # quaternion (qw, qx, qy, qz)
         robot.write_root_pose_to_sim(root_pose, env_ids=env_ids)
-        # robot.write_root_pose_to_sim(torch.tensor([position_list[:, 0, 0], position_list[:, 0, 1], 1.45, robot_xyzw[0][0], robot_xyzw[0][1], robot_xyzw[0][2], robot_xyzw[0][3]]).reshape(1, 7).to(self.device), env_ids=env_ids)
         robot.write_data_to_sim()
         robot.reset()
         self._env.scene.reset()
-        
         goal = position_list[:, -1]
         
         r = torch.empty(len(env_ids), device=self.device)
@@ -259,8 +227,18 @@ class UniformPose2dCommand(CommandTerm):
 
         
         #debug 0826 now
-        trans1 = position_list.reshape(-1, 2)
-        trans2 = torch.ones((trans1.shape[0], 1), device=trans1.device) * 2.5
+        
+        
+            
+            
+        position_list = self._env.scene.nexts_list[:, :100, :]
+        position_list = np.array(position_list).reshape(-1, 2)
+        position_list[..., 0] -= mask_translate[0]
+        position_list[..., 1] -= mask_translate[1]
+        
+        
+        trans1 = torch.from_numpy(position_list.reshape(-1, 2)).to(self.device)
+        trans2 = torch.ones((trans1.shape[0], 1), device=trans1.device) * 1.7
         translations = torch.cat([trans1, trans2], dim=1)
         self.goal_pose_visualizer.visualize(
             # translations=torch.cat([self.pos_command_w[:, :2], torch.ones_like(self.pos_command_w[:, 2:3]) * 2.5], dim=1),
@@ -276,7 +254,11 @@ class UniformPose2dCommand(CommandTerm):
         """Re-target the position command to the current root state."""
         target_vec = self.pos_command_w - self.robot.data.root_pos_w[:, :3]
         self.pos_command_b[:] = quat_rotate_inverse(yaw_quat(self.robot.data.root_quat_w), target_vec)
-        self.heading_command_b[:] = wrap_to_pi(self.heading_command_w - self.robot.data.heading_w)
+        # self.heading_command_b[:] = wrap_to_pi(self.heading_command_w - self.robot.data.heading_w)
+        
+        target_direction = torch.atan2(target_vec[:, 1], target_vec[:, 0])
+        self.heading_command_b[:] = target_direction - self.robot.data.heading_w[:]
+        
         if not hasattr(self, 'temp_target_vec'):
             self.temp_target_vec = target_vec.clone()
             self.relative_movement = torch.zeros_like(self.temp_target_vec)
