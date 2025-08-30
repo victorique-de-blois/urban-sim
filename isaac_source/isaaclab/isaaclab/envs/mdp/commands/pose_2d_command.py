@@ -107,7 +107,6 @@ class UniformPose2dCommand(CommandTerm):
         
         
         #debug 0827
-        self.count = 0
         
         mask = engine.walkable_regions_mask
         start_end_regions_mask = engine.start_end_regions_mask
@@ -129,7 +128,7 @@ class UniformPose2dCommand(CommandTerm):
         # position_list = position_list[:, :num_pts, :]
         
         position_list = self._env.scene.nexts_list[(env_ids.cpu().numpy() + self.count) % N]
-        num_pts = min(position_list.shape[1], 100)
+        num_pts = min(position_list.shape[1], 200)
         position_list = position_list[:, :num_pts, :]
         
         position_list = np.array(position_list)
@@ -231,7 +230,7 @@ class UniformPose2dCommand(CommandTerm):
         
             
             
-        position_list = self._env.scene.nexts_list[:, :100, :]
+        position_list = self._env.scene.nexts_list[:, :200, :]
         position_list = np.array(position_list).reshape(-1, 2)
         position_list[..., 0] -= mask_translate[0]
         position_list[..., 1] -= mask_translate[1]

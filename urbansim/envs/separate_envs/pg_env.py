@@ -24,7 +24,7 @@ from isaaclab.app import AppLauncher
 
 # add argparse arguments
 parser = argparse.ArgumentParser("Welcome to URBAN-SIM Environments!")
-parser.add_argument("--num_envs", type=int, default=1, help="Number of environments to spawn.")
+parser.add_argument("--num_envs", type=int, default=5, help="Number of environments to spawn.")
 parser.add_argument("--use_async", action="store_true", default=False, help="Run simulation in async mode.")
 parser.add_argument("--save_images", action="store_true", default=False, help="Whether to save images during the simulation.")
 parser.add_argument(

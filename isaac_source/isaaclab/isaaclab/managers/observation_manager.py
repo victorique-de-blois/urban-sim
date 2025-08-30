@@ -307,8 +307,6 @@ class ObservationManager(ManagerBase):
             # compute term's value
             obs: torch.Tensor = term_cfg.func(self._env, **term_cfg.params).clone()
             
-            if group_name != "policy":
-                obs = torch.zeros_like(obs)
             # apply post-processing
             if term_cfg.modifiers is not None:
                 for modifier in term_cfg.modifiers:
