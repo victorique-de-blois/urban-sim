@@ -99,14 +99,12 @@ class UniformPose2dCommand(CommandTerm):
         self.metrics["error_heading"] = torch.abs(wrap_to_pi(self.heading_command_w - self.robot.data.heading_w))
 
     def _resample_command(self, env_ids: Sequence[int]):
-        self.pos_command_w[env_ids] = self._env.scene.env_origins[env_ids]
+        self.pos_command_w[env_ids] = self._env.scene.env_origins[env_ids].clone()
         
         engine = self._env.scene.engine
-        N = 10
+        N = 1
         self.count = (1 + self.count) % N
         
-        
-        #debug 0827
         
         mask = engine.walkable_regions_mask
         start_end_regions_mask = engine.start_end_regions_mask
@@ -114,24 +112,12 @@ class UniformPose2dCommand(CommandTerm):
         from metaurban.policy.get_planning import get_planning
         from urbansim.scene.utils import random_start_and_end_points
         
-        # start_points, end_points = random_start_and_end_points(start_end_regions_mask[:, :, 0], mask_translate, len(env_ids))
-        # time_length_lists, nexts_list, speed_list, earliest_stop_pos_list = get_planning(
-        #         [start_points],
-        #         [engine.human_manager._get_walkable_regions(engine.map_manager.current_map)],
-        #         [end_points],
-        #         [len(start_points)],
-        #         1
-        #     )
-        # position_list = np.array(nexts_list[0]).transpose(1, 0, 2)
-        
-        # num_pts = min(position_list.shape[1], 200)
-        # position_list = position_list[:, :num_pts, :]
         
         position_list = self._env.scene.nexts_list[(env_ids.cpu().numpy() + self.count) % N]
-        num_pts = min(position_list.shape[1], 150)
+        num_pts = min(position_list.shape[1], 100)
         position_list = position_list[:, :num_pts, :]
         
-        position_list = np.array(position_list)
+        position_list = np.array(position_list).copy()
         position_list[..., 0] -= mask_translate[0]
         position_list[..., 1] -= mask_translate[1]
         
@@ -151,7 +137,10 @@ class UniformPose2dCommand(CommandTerm):
         robot.data.default_joint_vel = djv
         robot.write_joint_state_to_sim(djp, djv)
         robot.write_root_velocity_to_sim(torch.zeros([1, 6]).float().to(self.device))
-        robot_xyzw = self._env.scene.articulations["robot"]._data.root_state_w[env_ids, 3:7]
+        import copy
+        
+        
+        robot_xyzw = copy.deepcopy(self._env.scene.articulations["robot"]._data.default_root_state[env_ids, 3:7])
         robot_xyzw[:, 0] = torch.cos(heading_list[:, 0] / 2)
         robot_xyzw[:, -1] = torch.sin(heading_list[:, 0] / 2)
         
@@ -176,7 +165,8 @@ class UniformPose2dCommand(CommandTerm):
         robot.write_data_to_sim()
         robot.reset()
         self._env.scene.reset()
-        goal = position_list[:, -1] 
+        
+        goal = copy.deepcopy(position_list[:, -1])
         goal[:, 0:2] += root_states[:, 0:2]
         
         r = torch.empty(len(env_ids), device=self.device)
@@ -221,24 +211,10 @@ class UniformPose2dCommand(CommandTerm):
         else:
             nexts_list = self._env.scene.position_list
         
-        ###debug 0826
-        # time_length_lists, nexts_list, speed_list, earliest_stop_pos_list = get_planning(
-        #         [engine.human_manager.start_points],
-                
-        #         [engine.human_manager._get_walkable_regions(engine.map_manager.current_map)],
-                
-        #         [engine.human_manager.end_points],
-                
-        #         [len(engine.human_manager.start_points)],
-                
-        #         1
-        #     )
-
-        
         #debug 0826 now
         
         
-        position_list = self._env.scene.nexts_list[(np.arange(self.num_envs, dtype=int) + self.count) % N, :, :]
+        position_list = copy.deepcopy(self._env.scene.nexts_list[(np.arange(self.num_envs, dtype=int) + self.count) % N, :, :])
         root_states = asset.data.default_root_state[:].clone().cpu().numpy()
         
         A = np.asarray(root_states[:, 0:2])
@@ -250,7 +226,7 @@ class UniformPose2dCommand(CommandTerm):
         position_list += A[:, np.newaxis, :] + B[:, np.newaxis, :]
         
         
-        position_list = np.array(position_list).reshape(-1, 2)
+        position_list = np.array(position_list).reshape(-1, 2).copy()
         position_list[..., 0] -= mask_translate[0]
         position_list[..., 1] -= mask_translate[1]
         
