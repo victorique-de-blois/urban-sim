@@ -36,25 +36,6 @@ from isaaclab.envs.manager_based_rl_env import ManagerBasedRLEnv
 
 from urbansim.scene.urban_scene import UrbanScene
 
-from metadrive.engine.core.manual_controller import KeyboardController, SteeringWheelController, XboxController
-
-JOYSTICK_DEADZONE = 0.025
-
-
-def get_controller(controller_name, pygame_control):
-    """Get the controller object.
-
-    Args:
-        controller_name: The controller name.
-        pygame_control: Whether to use Pygame as the interface to receive keyboard signal if using keyboard.
-
-    Returns:
-        The instance of controller or None if error.
-    """
-    return KeyboardController()
-    
-
-
 class AbstractRLEnv(ManagerBasedRLEnv, gym.Env):
     is_vector_env: ClassVar[bool] = True
     """Whether the environment is a vectorized environment."""
@@ -177,9 +158,6 @@ class AbstractRLEnv(ManagerBasedRLEnv, gym.Env):
         self.episode_length_buf = torch.zeros(self.num_envs, device=self.device, dtype=torch.long)
         # -- set the framerate of the gym video recorder wrapper so that the playback speed of the produced video matches the simulation
         self.metadata["render_fps"] = 1 / self.step_dt
-        
-        self.controller = get_controller("keyboard", pygame_control=False)
-        self.takeover = False
 
         print("[INFO]: Completed setting up the environment...")
         
@@ -265,25 +243,6 @@ class AbstractRLEnv(ManagerBasedRLEnv, gym.Env):
             A tuple containing the observations, rewards, resets (terminated and truncated) and extras.
         """
         # process actions
-        
-        if True:
-            expert_action = self.controller.process_input(None)
-            if isinstance(self.controller, SteeringWheelController) and (self.controller.left_shift_paddle
-                                                                         or self.controller.right_shift_paddle):
-                # if expert_action[0]*agent_action[0]< 0 or expert_action[1]*agent_action[1] < 0:
-                self.takeover = True
-                return expert_action
-            elif isinstance(self.controller, KeyboardController) and (self.controller.takeover
-                                                                      or abs(np.sum(expert_action)) > 0.01):
-                self.takeover = True
-                action = torch.asarray(expert_action)
-            elif isinstance(self.controller, XboxController) and (self.controller.takeover or abs(sum(expert_action)) > JOYSTICK_DEADZONE):
-                self.takeover = True
-                action = torch.asarray(expert_action)
-            
-            # self.extras['takeover'] = self.takeover
-            self.extras['expert_action'] = torch.from_numpy(expert_action.copy()).to(self.device)
-        
         self.action_manager.process_action(action.to(self.device))
 
         self.recorder_manager.record_pre_step()
@@ -306,7 +265,7 @@ class AbstractRLEnv(ManagerBasedRLEnv, gym.Env):
             #    If a camera needs rendering at a faster frequency, this will lead to unexpected behavior.
             if self._sim_step_counter % self.cfg.sim.render_interval == 0 and is_rendering:
                 self.sim.render()
-            # update buffers at sim dtwwwwwwwwwwwwwwww
+            # update buffers at sim dt
             self.scene.update(dt=self.physics_dt)
 
         # post-step:
