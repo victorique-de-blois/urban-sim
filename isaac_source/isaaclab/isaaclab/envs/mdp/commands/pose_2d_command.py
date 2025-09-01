@@ -128,7 +128,7 @@ class UniformPose2dCommand(CommandTerm):
         # position_list = position_list[:, :num_pts, :]
         
         position_list = self._env.scene.nexts_list[(env_ids.cpu().numpy() + self.count) % N]
-        num_pts = min(position_list.shape[1], 200)
+        num_pts = min(position_list.shape[1], 150)
         position_list = position_list[:, :num_pts, :]
         
         position_list = np.array(position_list)
@@ -158,16 +158,26 @@ class UniformPose2dCommand(CommandTerm):
         print(position_list[:, 0, 0])
         
         num_envs = len(env_ids)
+        
+        from isaaclab.assets import Articulation, DeformableObject, RigidObject
+        asset: RigidObject | Articulation = self._env.scene['robot']
+        root_states = asset.data.default_root_state[env_ids].clone()
+
+        
         root_pose = torch.zeros((num_envs, 7), device=self.device)
         root_pose[:, 0] = position_list[:, 0, 0]  # x
         root_pose[:, 1] = position_list[:, 0, 1]  # y
         root_pose[:, 2] = 0.6                    # z (or use your robot's default height)
         root_pose[:, 3:7] = robot_xyzw            # quaternion (qw, qx, qy, qz)
+        
+        root_pose[:, 0:3] += root_states[:, 0:3] + self._env.scene.env_origins[env_ids][:, 0:3]
+        
         robot.write_root_pose_to_sim(root_pose, env_ids=env_ids)
         robot.write_data_to_sim()
         robot.reset()
         self._env.scene.reset()
-        goal = position_list[:, -1]
+        goal = position_list[:, -1] 
+        goal[:, 0:2] += root_states[:, 0:2]
         
         r = torch.empty(len(env_ids), device=self.device)
         self.pos_command_w[env_ids, 0] += goal[:, 0]
@@ -228,9 +238,18 @@ class UniformPose2dCommand(CommandTerm):
         #debug 0826 now
         
         
-            
-            
-        position_list = self._env.scene.nexts_list[:, :200, :]
+        position_list = self._env.scene.nexts_list[(np.arange(self.num_envs, dtype=int) + self.count) % N, :, :]
+        root_states = asset.data.default_root_state[:].clone().cpu().numpy()
+        
+        A = np.asarray(root_states[:, 0:2])
+        B = np.asarray(self._env.scene.env_origins[:, 0:2].cpu().numpy())
+        # print(A.shape, B.shape)
+        # print(position_list.shape)  # should be (num_envs, 200, 2
+        
+        # print(A[:, np.newaxis, :] + B[:, np.newaxis, :])
+        position_list += A[:, np.newaxis, :] + B[:, np.newaxis, :]
+        
+        
         position_list = np.array(position_list).reshape(-1, 2)
         position_list[..., 0] -= mask_translate[0]
         position_list[..., 1] -= mask_translate[1]
@@ -248,6 +267,15 @@ class UniformPose2dCommand(CommandTerm):
             # ),
             translations=translations
         )
+        
+        # self.goal_pose_visualizer.visualize(
+        #     translations=torch.cat([self.pos_command_w[:, :2], torch.ones_like(self.pos_command_w[:, 2:3]) * 2.5], dim=1),
+        #     orientations=quat_from_euler_xyz(
+        #         torch.zeros_like(self.heading_command_w),
+        #         torch.zeros_like(self.heading_command_w),
+        #         self.heading_command_w,
+        #     ),
+        # )
 
     def _update_command(self):
         """Re-target the position command to the current root state."""
