@@ -74,8 +74,8 @@ params:
     max_epochs: 3000
     save_best_after: 50
     save_frequency: 10
-    grad_norm: 0.01
-    entropy_coef: 0.005 # 002
+    grad_norm: 0.005
+    entropy_coef: 0.01 # 002
     truncate_grads: True
     e_clip: 0.2
     horizon_length: 32
@@ -84,4 +84,4 @@ params:
     critic_coef: 1.0
     clip_value: True
     seq_length: 4
-    bounds_loss_coef: 0.1
+    bounds_loss_coef: 0.5
