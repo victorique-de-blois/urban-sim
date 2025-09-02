@@ -121,13 +121,13 @@ class UniformPose2dCommand(CommandTerm):
         position_list[..., 0] -= mask_translate[0]
         position_list[..., 1] -= mask_translate[1]
         
-        print(f'[INFO] Position: {position_list[0]} -> {position_list[-1]}')
+        # print(f'[INFO] Position: {position_list[0]} -> {position_list[-1]}')
         
         position_list = torch.from_numpy(position_list).to(self.device)
         heading_list = torch.arctan2(position_list[:, 1:, 1] - position_list[:, :-1, 1], position_list[:, 1:, 0] - position_list[:, :-1, 0]).to(self.device)
         
-        print('Start point:', position_list[0])
-        print('Goal point:', position_list[-1])
+        # print('Start point:', position_list[0])
+        # print('Goal point:', position_list[-1])
         
         t = (env_ids.cpu().numpy() + self.count) % N
         robot = self.robot
@@ -207,7 +207,7 @@ class UniformPose2dCommand(CommandTerm):
             end_points = [tuple(p) for p in end_points]
             
             # start_points = [(start_x + mask_translate[0], start_y + mask_translate[1])]
-            print(f'[INFO] Planning is started: {start_points} -> {end_points}')
+            # print(f'[INFO] Planning is started: {start_points} -> {end_points}')
         else:
             nexts_list = self._env.scene.position_list
         
@@ -234,24 +234,25 @@ class UniformPose2dCommand(CommandTerm):
         trans1 = torch.from_numpy(position_list.reshape(-1, 2)).to(self.device)
         trans2 = torch.ones((trans1.shape[0], 1), device=trans1.device) * 1.7
         translations = torch.cat([trans1, trans2], dim=1)
-        self.goal_pose_visualizer.visualize(
-            # translations=torch.cat([self.pos_command_w[:, :2], torch.ones_like(self.pos_command_w[:, 2:3]) * 2.5], dim=1),
-            # orientations=quat_from_euler_xyz(
-            #     torch.zeros_like(self.heading_command_w),
-            #     torch.zeros_like(self.heading_command_w),
-            #     self.heading_command_w,
-            # ),
-            translations=translations
-        )
-        
         # self.goal_pose_visualizer.visualize(
-        #     translations=torch.cat([self.pos_command_w[:, :2], torch.ones_like(self.pos_command_w[:, 2:3]) * 2.5], dim=1),
-        #     orientations=quat_from_euler_xyz(
-        #         torch.zeros_like(self.heading_command_w),
-        #         torch.zeros_like(self.heading_command_w),
-        #         self.heading_command_w,
-        #     ),
+        #     # translations=torch.cat([self.pos_command_w[:, :2], torch.ones_like(self.pos_command_w[:, 2:3]) * 2.5], dim=1),
+        #     # orientations=quat_from_euler_xyz(
+        #     #     torch.zeros_like(self.heading_command_w),
+        #     #     torch.zeros_like(self.heading_command_w),
+        #     #     self.heading_command_w,
+        #     # ),
+        #     translations=translations
         # )
+        
+        self.goal_pose_visualizer.visualize(
+            translations=torch.cat([self.pos_command_w[:, :2], torch.ones_like(self.pos_command_w[:, 2:3]) * 2.5], dim=1),
+            orientations=quat_from_euler_xyz(
+                torch.zeros_like(self.heading_command_w),
+                torch.zeros_like(self.heading_command_w),
+                self.heading_command_w,
+            ),
+        )
+        torch.cuda.empty_cache()
 
     def _update_command(self):
         """Re-target the position command to the current root state."""

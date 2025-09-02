@@ -680,7 +680,7 @@ def train_with_rlgames():
     runner.reset()
     # train the agent
     runner.run({"train": True, "play": False, "sigma": None, "checkpoint": ''})
-
+    #good ckpt: /home/caihy/urban-sim/runs/coco_static_01-20-48-56/nn/last_coco_static_ep_490_rew_-4.805155.pth
     # close the simulator
     env.close()
 
