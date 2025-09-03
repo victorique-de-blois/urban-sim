@@ -102,7 +102,7 @@ class UniformPose2dCommand(CommandTerm):
         self.pos_command_w[env_ids] = self._env.scene.env_origins[env_ids].clone()
         
         engine = self._env.scene.engine
-        N = 10
+        N = 1
         self.count = (1 + self.count) % N
         
         

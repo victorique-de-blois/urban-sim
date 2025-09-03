@@ -60,57 +60,18 @@ class SceneCfg(UrbanSceneCfg):
     
     # procedural generation config
     pg_config: dict = dict(
-        # type='dynamic', # [clean, static, dynamic]
-        # map='X', # [X for intersection, S for straight road, C for curved road] [user can use any combination of these letters to generate a map, such as XSX]
-        # crswalk_density=1.,
-        # # sidewalk_type: randomly choose from the list below
-        # # ['Narrow Sidewalk', 'Narrow Sidewalk with Trees', 'Ribbon Sidewalk', 'Neighborhood 1', 'Neighborhood 2',
-        # #     'Medium Commercial', 'Wide Commercial'
-        # # ]
-        # object_density=0.7,
-        # seed=113,
-        # use_orca_for_agent_trajectory_generation=False,
-        # num_scenarios=200,
-        # spawn_human_num=10,
-    type='dynamic',
-    use_render=False,
-    map='X',
-    manual_control=False,
-    use_orca_for_agent_trajectory_generation=False,
-    num_scenarios=1000,
-    start_seed=1000,
-    training=True,
-    random_lane_width=True,
-    random_agent_model=True,
-    random_lane_num=True,
-    spawn_human_num=10,
-    crswalk_density=1,
-    object_density=0.2,
-    walk_on_all_regions=False,
-    
-    drivable_area_extension=55,
-    height_scale=1,
-    show_mid_block_map=False,
-    show_ego_navigation=False,
-    debug=False,
-    horizon=300,
-    on_continuous_line_done=False,
-    out_of_route_done=True,
-    vehicle_config=dict(
-        show_lidar=True,
-        show_navi_mark=True,
-        show_line_to_navi_mark=True,
-        show_dest_mark=True,
-        enable_reverse=True,
-    ),
-    show_sidewalk=True,
-    show_crosswalk=True,
-    random_spawn_lane_index=False,
-    accident_prob=0,
-    relax_out_of_road_done=True,
-    max_lateral_dist=5.0,
-    
-    seed=113,
+        type='dynamic', # [clean, static, dynamic]
+        map='X', # [X for intersection, S for straight road, C for curved road] [user can use any combination of these letters to generate a map, such as XSX]
+        crswalk_density=1.,
+        # sidewalk_type: randomly choose from the list below
+        # ['Narrow Sidewalk', 'Narrow Sidewalk with Trees', 'Ribbon Sidewalk', 'Neighborhood 1', 'Neighborhood 2',
+        #     'Medium Commercial', 'Wide Commercial'
+        # ]
+        object_density=0.7,
+        seed=0,
+        use_orca_for_agent_trajectory_generation=False,
+        num_scenarios=200,
+        spawn_human_num=10,
     )
     
     # robot
@@ -168,6 +129,17 @@ class SceneCfg(UrbanSceneCfg):
     lane_yellowline_visual_material_cfg = sim_utils.PreviewSurfaceCfg(diffuse_color=(1.0, 0.7843137254901961, 0.0))
     lane_yellowline_visual_material_cfg.func('/World/Looks/LaneYellowLineSurfaceMaterial', lane_yellowline_visual_material_cfg)
     
+    procedural_generation_crosswalk_terrain_importer_cfg = TerrainImporterCfg(
+        prim_path="/World/Crosswalk",
+        max_init_terrain_level=None,
+        terrain_type="plane",
+        terrain_generator=terrain_gen_cfg,
+        debug_vis=False,
+        #visual_material=visual_material_cfg
+    )
+    lane_crosswalk_visual_material_cfg = sim_utils.PreviewSurfaceCfg(diffuse_color=(1.0, 1.0, 1.0))
+    lane_crosswalk_visual_material_cfg.func('/World/Looks/LaneCrosswalkSurfaceMaterial', lane_crosswalk_visual_material_cfg)
+
     # # sidewalk related terrain importer
     procedural_generation_near_road_importer_cfg = TerrainImporterCfg(
         prim_path="/World/NearRoad",
@@ -336,10 +308,6 @@ class TerminationsCfg:
             "sensor_cfg": SceneEntityCfg("contact_forces", body_names="body_link"), # change path to your robot
             "threshold": 1.0
             },
-    )
-    arrive = DoneTerm(
-        func=nav_mdp.arrive, time_out=False,
-        params={"threshold": 1.0, "command_name": "pose_command"},
     )
 
 

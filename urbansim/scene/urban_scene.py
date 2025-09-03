@@ -1749,6 +1749,7 @@ class UrbanScene(InteractiveScene):
         self.fb_polygons = [polyline_polygon_dict['far_road_buffer_polygons'] for _ in range(self.num_envs)]
         self.f_polygons = [polyline_polygon_dict['far_road_sidewalk_polygons'] for _ in range(self.num_envs)]
         self.h_polygons = [polyline_polygon_dict['house_region_polygons'] for _ in range(self.num_envs)]
+        self.crosswalk_polygons = [polyline_polygon_dict['crosswalk_polygons'] for _ in range(self.num_envs)]
         
         start_x, start_y = 5., -5.
         if self.logical_engine.global_config['object_density'] > 0:
@@ -1757,7 +1758,7 @@ class UrbanScene(InteractiveScene):
             mask_translate = engine.mask_translate
             from metaurban.policy.get_planning import get_planning
             #start_points, end_points = random_start_and_end_points(mask[:, :, 0], mask_translate, 1, starts_init=[(start_x + mask_translate[0], start_y + mask_translate[1])])
-            start_points, end_points = random_start_and_end_points(start_end_regions_mask[:, :, 0], mask_translate, 10)
+            start_points, end_points = random_start_and_end_points(start_end_regions_mask[:, :, 0], mask_translate, 1)
             
             print(f'[INFO] Planning is started: {start_points} -> {end_points}')
             
@@ -1926,10 +1927,11 @@ class UrbanScene(InteractiveScene):
         
         self.cfg = updated_cfg
         # generate and spawn scene
+        # generate and spawn scene
         if self._is_scene_setup_from_cfg():
             # add entities from config
             self._add_entities_from_cfg(procedural_generation=True)
-
+            
             sim_utils.bind_visual_material('/World/Lane', '/World/Looks/LaneMaterial')
             sim_utils.bind_visual_material('/World/WhiteLine', '/World/Looks/LaneWhiteLineSurfaceMaterial')
             sim_utils.bind_visual_material('/World/YellowLine', '/World/Looks/LaneYellowLineSurfaceMaterial')
@@ -1939,6 +1941,7 @@ class UrbanScene(InteractiveScene):
             sim_utils.bind_visual_material('/World/FarFromBuffer', '/World/Looks/SidewalkFBMaterial')
             sim_utils.bind_visual_material('/World/FarFromRoad', '/World/Looks/SidewalkFMaterial')
             sim_utils.bind_visual_material('/World/HouseRegion', '/World/Looks/SidewalkHMaterial')
+            sim_utils.bind_visual_material('/World/Crosswalk', '/World/Looks/LaneCrosswalkSurfaceMaterial')
             
             stage = omni.usd.get_context().get_stage()
             prim = stage.GetPrimAtPath(Sdf.Path(f'/World/ground/Environment'))
@@ -1960,6 +1963,8 @@ class UrbanScene(InteractiveScene):
             prim = stage.GetPrimAtPath(Sdf.Path(f'/World/FarFromRoad/Environment'))
             prim.SetActive(False)
             prim = stage.GetPrimAtPath(Sdf.Path(f'/World/HouseRegion/Environment'))
+            prim.SetActive(False)
+            prim = stage.GetPrimAtPath(Sdf.Path(f'/World/Crosswalk/Environment'))
             prim.SetActive(False)
          
     def generate_async_procedural_scene(self):
