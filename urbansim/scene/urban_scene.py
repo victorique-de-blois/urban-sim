@@ -2342,7 +2342,13 @@ class UrbanScene(InteractiveScene):
         f_polygons = []
         fb_polygons = []
         h_polygons = []
-        
+
+        crosswalk_polygons = []
+        for crosswalk in engine.current_map.crosswalks.keys():
+            # if "CRS_I_" in crosswalk: continue
+            polygon = np.array(engine.current_map.crosswalks[crosswalk]['polygon'])
+            crosswalk_polygons += [polygon]
+
         for block in engine.map_manager.current_map.blocks:
             graph = block.block_network.graph
             for _from, to_dict in graph.items():
@@ -2393,8 +2399,10 @@ class UrbanScene(InteractiveScene):
             'sidewalk_polygons': s_polygons,
             'far_road_buffer_polygons': fb_polygons,
             'far_road_sidewalk_polygons': f_polygons,
-            'house_region_polygons': h_polygons
+            'house_region_polygons': h_polygons,
+            'crosswalk_polygons': crosswalk_polygons,
         }
+    
     
     def set_sync_objects(self):
         engine = self.logical_engine
