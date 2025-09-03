@@ -308,6 +308,74 @@ class PGBackgroundSidewalkAssetsManager(BaseManager):
         # cv2.imwrite('1111.png', walkable_regions_mask)
 
         return walkable_regions_mask
+    
+    # def _get_walkable_polylines(self, current_map):
+    #     self.crosswalks = current_map.crosswalks
+    #     self.sidewalks = current_map.sidewalks
+    #     self.sidewalks_near_road = current_map.sidewalks_near_road
+    #     self.sidewalks_farfrom_road = current_map.sidewalks_farfrom_road
+    #     self.sidewalks_near_road_buffer = current_map.sidewalks_near_road_buffer
+    #     self.sidewalks_farfrom_road_buffer = current_map.sidewalks_farfrom_road_buffer
+    #     self.valid_region = current_map.valid_region
+
+    #     # Collect all polygons from walkable regions
+    #     polygons = []
+    #     for sidewalk in self.sidewalks.keys():
+    #         polygons += self.sidewalks[sidewalk]['polygon']
+    #     for crosswalk in self.crosswalks.keys():
+    #         polygons += self.crosswalks[crosswalk]['polygon']
+    #     for sidewalk in self.sidewalks_near_road.keys():
+    #         polygons += self.sidewalks_near_road[sidewalk]['polygon']
+    #     for sidewalk in self.sidewalks_farfrom_road.keys():
+    #         polygons += self.sidewalks_farfrom_road[sidewalk]['polygon']
+    #     for sidewalk in self.sidewalks_near_road_buffer.keys():
+    #         polygons += self.sidewalks_near_road_buffer[sidewalk]['polygon']
+    #     for sidewalk in self.sidewalks_farfrom_road_buffer.keys():
+    #         polygons += self.sidewalks_farfrom_road_buffer[sidewalk]['polygon']
+    #     for sidewalk in self.valid_region.keys():
+    #         polygons += self.valid_region[sidewalk]['polygon']
+
+    #     # Compute the mask translation
+    #     polygon_array = np.array(polygons)
+    #     min_x = np.min(polygon_array[:, 0])
+    #     max_x = np.max(polygon_array[:, 0])
+    #     min_y = np.min(polygon_array[:, 1])
+    #     max_y = np.max(polygon_array[:, 1])
+    #     self.mask_translate = np.array([-min_x + self.mask_delta, -min_y + self.mask_delta])
+
+    #     # Compute polylines for all walkable regions
+    #     polylines = []
+    #     for sidewalk in self.sidewalks.keys():
+    #         polygon_array = np.array(self.sidewalks[sidewalk]['polygon'])
+    #         polygon_array += self.mask_translate
+    #         polylines.append(torch.tensor(polygon_array, dtype=torch.float32, device='cuda'))
+
+    #     for crosswalk in self.crosswalks.keys():
+    #         polygon_array = np.array(self.crosswalks[crosswalk]['polygon'])
+    #         polygon_array += self.mask_translate
+    #         polylines.append(torch.tensor(polygon_array, dtype=torch.float32, device='cuda'))
+
+    #     for sidewalk in self.sidewalks_near_road.keys():
+    #         polygon_array = np.array(self.sidewalks_near_road[sidewalk]['polygon'])
+    #         polygon_array += self.mask_translate
+    #         polylines.append(torch.tensor(polygon_array, dtype=torch.float32, device='cuda'))
+
+    #     for sidewalk in self.sidewalks_farfrom_road.keys():
+    #         polygon_array = np.array(self.sidewalks_farfrom_road[sidewalk]['polygon'])
+    #         polygon_array += self.mask_translate
+    #         polylines.append(torch.tensor(polygon_array, dtype=torch.float32, device='cuda'))
+
+    #     for sidewalk in self.sidewalks_near_road_buffer.keys():
+    #         polygon_array = np.array(self.sidewalks_near_road_buffer[sidewalk]['polygon'])
+    #         polygon_array += self.mask_translate
+    #         polylines.append(torch.tensor(polygon_array, dtype=torch.float32, device='cuda'))
+
+    #     for sidewalk in self.sidewalks_farfrom_road_buffer.keys():
+    #         polygon_array = np.array(self.sidewalks_farfrom_road_buffer[sidewalk]['polygon'])
+    #         polygon_array += self.mask_translate
+    #         polylines.append(torch.tensor(polygon_array, dtype=torch.float32, device='cuda'))
+
+    #     return polylines
 
     def _random_points_new(self, map_mask, num, min_dis=5):
         import matplotlib.pyplot as plt

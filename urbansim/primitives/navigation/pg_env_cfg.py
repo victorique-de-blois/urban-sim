@@ -285,23 +285,37 @@ class EventCfg:
 class RewardsCfg:
     """Reward terms for the MDP."""
 
-    termination_penalty = RewTerm(func=loc_mdp.is_terminated, weight=-100.0)
+    arrived_reward = RewTerm(
+        loc_mdp.is_terminated_term, weight=2000.0, params={"term_keys": "arrive"}
+    )
+    # out_of_region_penalty = RewTerm(func=loc_mdp.is_terminated_term, weight=-1.0, params={"term_keys": "out_of_region"})
+    collision_penalty = RewTerm(func=loc_mdp.is_terminated_term, weight=-200.0, params={"term_keys": "collision"})
     position_tracking = RewTerm(
         func=nav_mdp.position_command_error_tanh,
-        weight=1.0,
-        params={"std": 2.0, "command_name": "pose_command"},
+        weight=10.0,
+        params={"std": 5.0, "command_name": "pose_command"},
+    )
+    position_tracking_fine = RewTerm(
+        func=nav_mdp.position_command_error_tanh,
+        weight=50.0,
+        params={"std": 1.0, "command_name": "pose_command"},
     )
     moving_towards_goal = RewTerm(
         func=nav_mdp.moving_towards_goal_reward, 
-        weight=1.0, 
+        weight=20.0, 
         params={"command_name": "pose_command"})
+    target_vel_rew = RewTerm(
+        func=nav_mdp.target_vel_reward, 
+        weight=10.0, 
+        params={"command_name": "pose_command"})
+
 
 
 @configclass
 class TerminationsCfg:
     """Termination terms for the MDP."""
 
-    time_out = DoneTerm(func=loc_mdp.time_out, time_out=False)
+    time_out = DoneTerm(func=loc_mdp.time_out, time_out=True)
     collision = DoneTerm(
         func=nav_mdp.illegal_contact, time_out=False,
         params={
@@ -309,6 +323,13 @@ class TerminationsCfg:
             "threshold": 1.0
             },
     )
+    arrive = DoneTerm(
+        func=nav_mdp.arrive, time_out=False,
+        params={"threshold": 1.0, "command_name": "pose_command"},
+    )
+    # out_of_region = DoneTerm(
+    #     func=nav_mdp.out_of_region, time_out=False
+    # )
 
 
 @configclass

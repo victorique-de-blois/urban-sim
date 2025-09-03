@@ -69,7 +69,8 @@ class UniformPose2dCommand(CommandTerm):
         # -- metrics
         self.metrics["error_pos"] = torch.zeros(self.num_envs, device=self.device)
         self.metrics["error_heading"] = torch.zeros(self.num_envs, device=self.device)
-            
+
+        self.startseed = np.zeros(self.num_envs, dtype=int)
 
     def __str__(self) -> str:
         msg = "PositionCommand:\n"
@@ -101,8 +102,11 @@ class UniformPose2dCommand(CommandTerm):
     def _resample_command(self, env_ids: Sequence[int]):
         self.pos_command_w[env_ids] = self._env.scene.env_origins[env_ids].clone()
         
+        N = 20
+        self.startseed[env_ids.cpu().numpy()] = np.random.randint(0, N, (len(env_ids),), dtype=int)
+
         engine = self._env.scene.engine
-        N = 10
+        
         self.count = (1 + self.count) % N
         
         
@@ -113,8 +117,14 @@ class UniformPose2dCommand(CommandTerm):
         from urbansim.scene.utils import random_start_and_end_points
         
         
-        position_list = self._env.scene.nexts_list[(env_ids.cpu().numpy() + self.count) % N]
+        position_list = self._env.scene.nexts_list[self.startseed[env_ids.cpu().numpy()]]
+        
+        if len(position_list.shape) == 2:
+            position_list = position_list.unsqueeze(0)
+
         num_pts = min(position_list.shape[1], 100)
+        
+        
         position_list = position_list[:, :num_pts, :]
         
         position_list = np.array(position_list).copy()
@@ -213,20 +223,20 @@ class UniformPose2dCommand(CommandTerm):
         
         #debug 0826 now
         
-        
-        position_list = copy.deepcopy(self._env.scene.nexts_list[:, :, :])
-        position_list = np.array(position_list).reshape(-1, 2).copy()
+        print(np.ix_(self.startseed[:], [0, 25, 50, 75, 100]))
+        position_list = copy.deepcopy(self._env.scene.nexts_list[np.ix_(self.startseed[:], [0, 25, 50, 75, 100])])
+        # position_list = np.array(position_list).reshape(-1, 2).copy()
         
         
         root_states = asset.data.default_root_state[:].clone().cpu().numpy()
         
-        A = np.asarray(root_states[0, 0:2])
-        B = np.asarray(self._env.scene.env_origins[0, 0:2].cpu().numpy())
+        A = np.asarray(root_states[:, 0:2])
+        B = np.asarray(self._env.scene.env_origins[:, 0:2].cpu().numpy())
         # print(A.shape, B.shape)
         # print(position_list.shape)  # should be (num_envs, 200, 2
         
         # print(A[:, np.newaxis, :] + B[:, np.newaxis, :])
-        position_list += A + B
+        position_list += A[:, np.newaxis, :] + B[:, np.newaxis, :]
         
         
         position_list[..., 0] -= mask_translate[0]

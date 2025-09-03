@@ -1759,17 +1759,21 @@ class UrbanScene(InteractiveScene):
         self.f_polygons = [polyline_polygon_dict['far_road_sidewalk_polygons'] for _ in range(self.num_envs)]
         self.h_polygons = [polyline_polygon_dict['house_region_polygons'] for _ in range(self.num_envs)]
         self.crosswalk_polygons = [polyline_polygon_dict['crosswalk_polygons'] for _ in range(self.num_envs)]
-        
+        # self.polylines_of_all_walkable_regions = engine.human_manager._get_walkable_polylines(engine.map_manager.current_map)
         start_x, start_y = 5., -5.
         if self.logical_engine.global_config['object_density'] > 0:
             mask = engine.walkable_regions_mask
             start_end_regions_mask = engine.start_end_regions_mask
             mask_translate = engine.mask_translate
+            
+            self.mask_translate = mask_translate
+            self.walkable_regions_mask = mask
+            
             from metaurban.policy.get_planning import get_planning
             #start_points, end_points = random_start_and_end_points(mask[:, :, 0], mask_translate, 1, starts_init=[(start_x + mask_translate[0], start_y + mask_translate[1])])
             start_points, end_points = [], []
-            for _ in range(2):
-                st, ed = random_start_and_end_points(start_end_regions_mask[:, :, 0], mask_translate, 5)
+            for _ in range(20):
+                st, ed = random_start_and_end_points(start_end_regions_mask[:, :, 0], mask_translate, 1)
                 start_points = start_points + st
                 end_points = end_points + ed
 
