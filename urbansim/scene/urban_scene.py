@@ -341,7 +341,16 @@ class UrbanScene(InteractiveScene):
                                     mesh_list.append(lane_mesh)
                                 combined_mesh = trimesh.util.concatenate(mesh_list)
                                 self.procedural_generated_terrains[asset_name].import_mesh(f'yellowline_{idx:04d}', combined_mesh)
-                                    
+                        if 'crosswalk' in asset_name:
+                            for idx, center in enumerate(self.terrain_offsets):
+                                mesh_list = []
+                                for po_idx, polygon in enumerate(self.crosswalk_polygons[idx]):
+                                    polygon = np.array(polygon).reshape(len(polygon), 2)
+                                    lane_mesh = trimesh.creation.extrude_polygon(polygon=Polygon(np.stack([polygon[..., 0] + center[0], polygon[..., 1] + center[1]], axis=1)), height=LANE_HEIGHT + 0.01, engine="triangle")
+                                    mesh_list.append(lane_mesh)
+                                combined_mesh = trimesh.util.concatenate(mesh_list)
+                                self.procedural_generated_terrains[asset_name].import_mesh(f'crosswalk_{idx:04d}', combined_mesh)
+      
                         if 'sidewalk' in asset_name:
                             for idx, center in enumerate(self.terrain_offsets):
                                 mesh_list = []
@@ -1758,8 +1767,12 @@ class UrbanScene(InteractiveScene):
             mask_translate = engine.mask_translate
             from metaurban.policy.get_planning import get_planning
             #start_points, end_points = random_start_and_end_points(mask[:, :, 0], mask_translate, 1, starts_init=[(start_x + mask_translate[0], start_y + mask_translate[1])])
-            start_points, end_points = random_start_and_end_points(start_end_regions_mask[:, :, 0], mask_translate, 1)
-            
+            start_points, end_points = [], []
+            for _ in range(2):
+                st, ed = random_start_and_end_points(start_end_regions_mask[:, :, 0], mask_translate, 5)
+                start_points = start_points + st
+                end_points = end_points + ed
+
             print(f'[INFO] Planning is started: {start_points} -> {end_points}')
             
             walkable = engine.human_manager._get_walkable_regions(engine.map_manager.current_map)

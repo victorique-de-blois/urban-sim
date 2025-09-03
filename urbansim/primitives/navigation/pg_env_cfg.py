@@ -68,7 +68,7 @@ class SceneCfg(UrbanSceneCfg):
         #     'Medium Commercial', 'Wide Commercial'
         # ]
         object_density=0.7,
-        seed=0,
+        seed=113,
         use_orca_for_agent_trajectory_generation=False,
         num_scenarios=200,
         spawn_human_num=10,

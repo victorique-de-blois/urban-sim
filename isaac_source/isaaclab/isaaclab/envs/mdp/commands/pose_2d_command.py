@@ -102,7 +102,7 @@ class UniformPose2dCommand(CommandTerm):
         self.pos_command_w[env_ids] = self._env.scene.env_origins[env_ids].clone()
         
         engine = self._env.scene.engine
-        N = 1
+        N = 10
         self.count = (1 + self.count) % N
         
         
@@ -214,19 +214,21 @@ class UniformPose2dCommand(CommandTerm):
         #debug 0826 now
         
         
-        position_list = copy.deepcopy(self._env.scene.nexts_list[(np.arange(self.num_envs, dtype=int) + self.count) % N, :, :])
+        position_list = copy.deepcopy(self._env.scene.nexts_list[:, :, :])
+        position_list = np.array(position_list).reshape(-1, 2).copy()
+        
+        
         root_states = asset.data.default_root_state[:].clone().cpu().numpy()
         
-        A = np.asarray(root_states[:, 0:2])
-        B = np.asarray(self._env.scene.env_origins[:, 0:2].cpu().numpy())
+        A = np.asarray(root_states[0, 0:2])
+        B = np.asarray(self._env.scene.env_origins[0, 0:2].cpu().numpy())
         # print(A.shape, B.shape)
         # print(position_list.shape)  # should be (num_envs, 200, 2
         
         # print(A[:, np.newaxis, :] + B[:, np.newaxis, :])
-        position_list += A[:, np.newaxis, :] + B[:, np.newaxis, :]
+        position_list += A + B
         
         
-        position_list = np.array(position_list).reshape(-1, 2).copy()
         position_list[..., 0] -= mask_translate[0]
         position_list[..., 1] -= mask_translate[1]
         
@@ -234,24 +236,18 @@ class UniformPose2dCommand(CommandTerm):
         trans1 = torch.from_numpy(position_list.reshape(-1, 2)).to(self.device)
         trans2 = torch.ones((trans1.shape[0], 1), device=trans1.device) * 1.7
         translations = torch.cat([trans1, trans2], dim=1)
-        # self.goal_pose_visualizer.visualize(
-        #     # translations=torch.cat([self.pos_command_w[:, :2], torch.ones_like(self.pos_command_w[:, 2:3]) * 2.5], dim=1),
-        #     # orientations=quat_from_euler_xyz(
-        #     #     torch.zeros_like(self.heading_command_w),
-        #     #     torch.zeros_like(self.heading_command_w),
-        #     #     self.heading_command_w,
-        #     # ),
-        #     translations=translations
-        # )
-        
         self.goal_pose_visualizer.visualize(
-            translations=torch.cat([self.pos_command_w[:, :2], torch.ones_like(self.pos_command_w[:, 2:3]) * 2.5], dim=1),
-            orientations=quat_from_euler_xyz(
-                torch.zeros_like(self.heading_command_w),
-                torch.zeros_like(self.heading_command_w),
-                self.heading_command_w,
-            ),
+            translations=translations
         )
+        
+        # self.goal_pose_visualizer.visualize(
+        #     translations=torch.cat([self.pos_command_w[:, :2], torch.ones_like(self.pos_command_w[:, 2:3]) * 2.5], dim=1),
+        #     orientations=quat_from_euler_xyz(
+        #         torch.zeros_like(self.heading_command_w),
+        #         torch.zeros_like(self.heading_command_w),
+        #         self.heading_command_w,
+        #     ),
+        # )
         torch.cuda.empty_cache()
 
     def _update_command(self):
